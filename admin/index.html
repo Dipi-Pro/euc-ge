@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ZIPI.GE: ადმინ პანელი</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<!-- ZIPI.GE ადმინ პანელი: პროდუქტების, ფასების, ფოტოების და კატეგორიების
+     რედაქტირება. ცვლილებები GitHub-ზე ინახება (data/catalog.js და
+     assets/wheels/), საიდანაც საიტი ავტომატურად ახლდება. სერვერი არ სჭირდება. -->
+<header class="top">
+  <a class="logo" href="/" target="_blank" rel="noopener">ZIPI<span>.GE</span> <small>ადმინი</small></a>
+  <div class="top__acts" id="topActs" hidden>
+    <span class="pending" id="pending"></span>
+    <button class="btn btn--main" id="publishBtn" disabled>გამოაქვეყნე</button>
+    <button class="btn btn--ghost" id="logoutBtn">გასვლა</button>
+  </div>
+</header>
+<div class="banner" id="banner" hidden></div>
+<main id="app"><p class="muted">იტვირთება…</p></main>
+<script src="admin.js"></script>
+</body>
+</html>

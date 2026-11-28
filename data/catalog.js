@@ -1,188 +1,647 @@
 /* ==========================================================================
-   ZIPI.GE-ის კატალოგი: ერთადერთი ფაილი, რომელიც ფასების შესაცვლელად გჭირდება.
+   ZIPI.GE-ის კატალოგი: მოდელები, ნაწილები, აქსესუარები, ფასები.
 
-   priceGel: მიმდინარე ფასი ლარში (მთელი რიცხვი, გამყოფების გარეშე)
-   oldPriceGel: ძველი, გადახაზული ფასი; null, თუ ფასდაკლება არ არის
-   blurb: მოკლე აღწერა (ka / en), ჩანს მოდელის ფანჯარაში
-   features: მთავარი თავისებურებები სიად (ka / en), ჩანს ფოტოების ქვეშ
-   ფოტოები: თითო მოდელს თავისი საქაღალდე აქვს: assets/wheels/<id>/ (მაგ.
-     assets/wheels/nosfet-aero/). ჩაყარე ფოტოები (jpg, png ან webp); მთავარი ფოტო,
-     რომელიც ბარათზე ჩანს, დაარქვი "1" (მაგ. 1.jpg), დანარჩენები 2, 3, 4...
-     ამ რიგით ჩანს გალერეაში. აქ ჩამოწერა საჭირო აღარ არის.
+   ამ ფაილს ჩვეულებრივ ადმინ პანელი ცვლის: https://zipi.ge/admin/
+   ხელით რედაქტირებაც შეიძლება, მაგრამ ქვემოთ მონაცემები JSON-ის წესით უნდა
+   დარჩეს (ორმაგი ბრჭყალები, მძიმეები, კომენტარების გარეშე), თორემ ადმინ
+   პანელი და საიტის აწყობა ფაილს ვერ წაიკითხავს. ეს თავსართი რჩება ხელუხლებელი.
 
-   specs: ყველა ველი ჩანს მოდელის ფანჯარაშიც და შედარების ცხრილშიც.
-     motorW / peakW: ძრავის ნომინალური / პიკური სიმძლავრე, ვატი
-     batteryWh: ბატარეის ტევადობა, ვატ-საათი
-     voltage: ძაბვა, ვოლტი
-     cells: ბატარეის ელემენტები (ტექსტი)
-     topSpeedKmh: მაქსიმალური სიჩქარე, კმ/სთ
-     rangeKm: გარბენი ერთი დატენვით (მწარმოებლის "მაქსიმუმ"), კმ
-     tire: საბურავის ზომა (ტექსტი)
-     suspensionMm: ამორტიზაციის სვლა, მმ (0 = არ აქვს)
-     suspType: air, coil, hydraulic, hydraulicAir ან none
-     weightKg: წონა, კგ
-     chargerA: კომპლექტში შემავალი დამტენის დენი, ამპერი
-     chargeH: დატენვის დრო ამ დამტენით, საათი (ტექსტი, მაგ. "4" ან "2.5-3")
-     fastA / fastH: მწარმოებლის მაქსიმალური რეკომენდებული დენი, ამპერი, და დატენვის დრო ამ დენით
-     maxLoadKg: რაიდერის მაქსიმალური წონა, კგ
-     climbDeg: მაქსიმალური აღმართი, გრადუსი
-     ip: წყალგამძლეობის კლასი (ტექსტი)
-   უცნობი მნიშვნელობა: null. საიტზე "—" გამოჩნდება და შედარებაში
-   "საუკეთესოს" არჩევაში არ მიიღებს მონაწილეობას.
+   meta: მაღაზიის მონაცემები
+     whatsapp: ნომერი საერთაშორისო ფორმატში, მხოლოდ ციფრები (995598666111)
+     warrantyMonths: გარანტია ძრავზე, კონტროლერზე და ელემენტებზე, თვეებში
+     hoursOpen / hoursClose: საკონტაქტო საათები, ყოველდღე ("12:00")
+     availability: მარაგის სტატუსი Google-ისთვის: null, "InStock", "PreOrder"
+       ან "BackOrder". მოდელს შეიძლება საკუთარი "availability" ჰქონდეს.
+   categories: განყოფილებები (ნაწილები, აქსესუარები, დამცავები, 3D ბეჭდვა) და
+     მათი ქვეკატეგორიები { "id", "name": { "ka", "en" }, "children" }.
+     id: მხოლოდ ლათინური ასოები, ციფრები და "-".
+   extras: ნაწილები, აქსესუარები, დამცავები, 3D ბეჭდვა
+     id, cat (განყოფილების გზა: "accessories/pads"), name, blurb (მოკლე),
+     desc (ვრცელი აღწერა), specs ([{ "k": {ka,en}, "v": {ka,en} ან ტექსტი }]),
+     priceGel (null = ფასი WhatsApp-ზე)
+   brands: id, name, tagline, blurb
+   wheels: მონობორბლები
+     id (ბმულის ნაწილი: /monoborblebi/<id>/), brand, model, priceGel,
+     oldPriceGel (გადახაზული ძველი ფასი ან null), blurb, features ({ka:[],en:[]}),
+     specs:
+       motorW / peakW: ძრავის ნომინალური / პიკური სიმძლავრე, ვატი
+       batteryWh: ბატარეა, ვატ-საათი      voltage: ძაბვა, ვოლტი
+       cells: ელემენტები (ტექსტი)          topSpeedKmh: მაქს. სიჩქარე, კმ/სთ
+       rangeKm: მაქსიმალური გარბენი, კმ   tire: საბურავი (ტექსტი)
+       suspensionMm: ამორტიზაციის სვლა, მმ (0 = არ აქვს)
+       suspType: air, coil, hydraulic, hydraulicAir ან none
+       weightKg: წონა, კგ                 maxLoadKg: რაიდერის მაქს. წონა, კგ
+       chargerA / chargeH: კომპლექტის დამტენის დენი, ამპერი / დატენვის დრო, სთ
+       fastA / fastH: მაქს. რეკომენდებული დენი / დატენვის დრო ამ დენით
+       climbDeg: მაქს. აღმართი, გრადუსი    ip: წყალგამძლეობა (ტექსტი)
+     უცნობი მნიშვნელობა: null (საიტზე "—").
 
-   წყაროები (2026-11-06): ewheels.com, ecodrift.ru (Leaperkim), nosfet.com.
-   აღწერები ჩვენი დაწერილია ამ მონაცემებზე დაყრდნობით, არ არის თარგმანი.
-
-   შენახვისას სინტაქსი დაცული უნდა იყოს (ბრჭყალები, მძიმეები),
-   თორემ საიტი მოდელებს ვერ ჩაიტვირთავს.
+   ფოტოები: assets/wheels/<id>/ საქაღალდეში, მთავარი ფოტო "1" (1.jpg), დანარჩენი
+   2, 3, 4... ამ რიგით ჩანს გალერეაში. ადმინ პანელი ამას თავად აკეთებს.
+   მონობორბალს ერთი ფოტო მაინც უნდა ჰქონდეს, თორემ საიტი არ აეწყობა.
    ========================================================================== */
 window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
     "updated": "2026-11-06",
-    /* WhatsApp-ის ნომერი საერთაშორისო ფორმატში, მხოლოდ ციფრები (+995 598 66 61 11) */
     "whatsapp": "995598666111",
-    /* გარანტია ძრავზე, კონტროლერზე და ბატარეის ელემენტებზე, ყველა მოდელზე */
     "warrantyMonths": 12,
-    /* საკონტაქტო საათები, ყოველდღე (ჩანს საიტზე და Google-ის მონაცემებში) */
     "hoursOpen": "12:00",
     "hoursClose": "22:00",
-    /* მარაგის სტატუსი Google-ისთვის: null (არ ვუთითებთ), "InStock" (მარაგშია),
-       "PreOrder" (წინასწარი შეკვეთა) ან "BackOrder" (შეკვეთით). მოდელს შეიძლება
-       საკუთარი "availability" ჰქონდეს, რომელიც ამას გადაწონის. */
     "availability": null
   },
-  /* კატალოგის განყოფილებები და ქვეკატეგორიები (მონობორბლების გარდა, რომლებიც
-     ბრენდებით იყოფა). ეს სია ავსებს ჰედერის ჩამოსაშლელ მენიუს და კატალოგის
-     ღილაკებს. ახალი ქვეკატეგორია: დაამატე { "id", "name" } შესაბამის children-ში.
-     id: მხოლოდ ლათინური ასოები, ციფრები და "-". */
   "categories": [
-    { "id": "parts", "name": { "ka": "ნაწილები", "en": "Parts" }, "children": [
-      { "id": "tires", "name": { "ka": "საბურავი", "en": "Tyres" } },
-      { "id": "lubricants", "name": { "ka": "საპოხი მასალები", "en": "Lubricants" } }
-    ] },
-    { "id": "accessories", "name": { "ka": "აქსესუარები", "en": "Accessories" }, "children": [
-      { "id": "pads", "name": { "ka": "პადები", "en": "Pads" } },
-      { "id": "seats", "name": { "ka": "დასაჯდომი", "en": "Seats" } },
-      { "id": "alarms", "name": { "ka": "სიგნალი/სიგნალიზაცია", "en": "Horns & alarms" } },
-      { "id": "lights", "name": { "ka": "ციმციმა", "en": "Flashing lights" } },
-      { "id": "locks", "name": { "ka": "საკეტი", "en": "Locks" } },
-      { "id": "mirrors", "name": { "ka": "სარკე", "en": "Mirrors" } }
-    ] },
-    { "id": "protection", "name": { "ka": "დამცავები", "en": "Protective gear" }, "children": [
-      { "id": "helmets", "name": { "ka": "ჩაფხუტი", "en": "Helmets" } },
-      { "id": "knee", "name": { "ka": "სამუხლე", "en": "Knee guards" } },
-      { "id": "elbow", "name": { "ka": "საიდაყვე", "en": "Elbow guards" } },
-      { "id": "wrist", "name": { "ka": "მაჯის დამცავი", "en": "Wrist guards" } },
-      { "id": "body", "name": { "ka": "სხეულის დამცავი", "en": "Body armour" } },
-      { "id": "shorts", "name": { "ka": "შორტი", "en": "Padded shorts" } },
-      { "id": "shoes", "name": { "ka": "ფეხსაცმელი", "en": "Shoes" } }
-    ] },
-    { "id": "print3d", "name": { "ka": "3D ბეჭდვა", "en": "3D printing" }, "children": [
-      { "id": "leaperkim", "name": { "ka": "LEAPERKIM", "en": "LEAPERKIM" }, "children": [
-        { "id": "sherman-p", "name": { "ka": "Sherman-P", "en": "Sherman-P" } },
-        { "id": "lynx-s", "name": { "ka": "Lynx-S", "en": "Lynx-S" } },
-        { "id": "patton-s", "name": { "ka": "Patton-S", "en": "Patton-S" } }
-      ] },
-      { "id": "nosfet", "name": { "ka": "NOSFET", "en": "NOSFET" }, "children": [
-        { "id": "aero", "name": { "ka": "Aero", "en": "Aero" } },
-        { "id": "aeon", "name": { "ka": "Aeon", "en": "Aeon" } },
-        { "id": "xeno", "name": { "ka": "Xeno", "en": "Xeno" } },
-        { "id": "apex", "name": { "ka": "Apex", "en": "Apex" } }
-      ] }
-    ] }
-  ],
-  /* ნაწილები, აქსესუარები, დამცავები და 3D ბეჭდვის ნაწარმი. თითო პროდუქტი ასე იწერება:
-     {
-       "id": "unique-id",
-       "cat": "accessories/pads",         // განყოფილების გზა id-ებით, "/"-ით გაყოფილი,
-                                          // მაგ. "parts/tires" ან "print3d/nosfet/xeno"
-       "name": { "ka": "სახელი", "en": "Name" },
-       "blurb": { "ka": "მოკლე აღწერა", "en": "Short description" },
-       "priceGel": 120,                   // ან null, თუ ფასი WhatsApp-ზე
-       "desc": { "ka": "...", "en": "..." },   // არასავალდებულო: ვრცელი აღწერა ("აღწერა და მახასიათებლები")
-       "specs": [ { "k": { "ka": "წონა", "en": "Weight" }, "v": { "ka": "66 გ", "en": "66 g" } } ],
-                                          // არასავალდებულო: მახასიათებლები; "v" შეიძლება უბრალო ტექსტიც იყოს
-       // ფოტოები: assets/wheels/<id>/ საქაღალდეში, მთავარი "1" (როგორც მოდელებზე)
-     }
-     სანამ განყოფილებაში პროდუქტი არ არის, საიტზე "მალე დაემატება" ჩანს. */
-  "extras": [
-    { "id": "pads-universal-2", "cat": "accessories/pads", "name": { "ka": "2 ნაწილიანი უნივერსალი", "en": "2-piece universal pads" }, "priceGel": 150 },
-    { "id": "pads-universal-3", "cat": "accessories/pads", "name": { "ka": "3 ნაწილიანი უნივერსალი", "en": "3-piece universal pads" }, "priceGel": 250 },
-    { "id": "pads-nosfet-aeon", "cat": "accessories/pads", "name": { "ka": "NOSFET Aeon-სთვის", "en": "For NOSFET Aeon" }, "priceGel": 250 },
-    { "id": "pads-nosfet-xeno", "cat": "accessories/pads", "name": { "ka": "NOSFET Xeno-სთვის", "en": "For NOSFET Xeno" }, "priceGel": 260 },
-    { "id": "pads-leaperkim-all", "cat": "accessories/pads", "name": { "ka": "უნივერსალი LEAPERKIM-სთვის", "en": "Universal pads for LEAPERKIM" }, "priceGel": 250 },
-    { "id": "seat-lynx-s", "cat": "accessories/seats", "name": { "ka": "Lynx-S-სთვის", "en": "For Lynx-S" }, "priceGel": 240 },
-    { "id": "seat-nosfet-aeon-aero", "cat": "accessories/seats", "name": { "ka": "Aeon და Aero-სთვის", "en": "For Aeon and Aero" }, "priceGel": 220 },
-    { "id": "seat-sherman-p", "cat": "accessories/seats", "name": { "ka": "Sherman-P-სთვის", "en": "For Sherman-P" }, "priceGel": 240 },
-    { "id": "seat-nosfet-xeno", "cat": "accessories/seats", "name": { "ka": "Xeno-სთვის", "en": "For Xeno" }, "priceGel": 200 },
     {
-      "id": "alarm-pidzoom-fh60", "cat": "accessories/alarms", "priceGel": 200,
-      "name": { "ka": "Pidzoom FH60", "en": "Pidzoom FH60" },
-      "blurb": { "ka": "120 dB უსადენო საყვირი თითის პულტით და მოძრაობის სიგნალიზაციით.", "en": "120 dB wireless horn with a finger remote and a motion alarm." },
+      "id": "parts",
+      "name": {
+        "ka": "ნაწილები",
+        "en": "Parts"
+      },
+      "children": [
+        {
+          "id": "tires",
+          "name": {
+            "ka": "საბურავი",
+            "en": "Tyres"
+          }
+        },
+        {
+          "id": "lubricants",
+          "name": {
+            "ka": "საპოხი მასალები",
+            "en": "Lubricants"
+          }
+        }
+      ]
+    },
+    {
+      "id": "accessories",
+      "name": {
+        "ka": "აქსესუარები",
+        "en": "Accessories"
+      },
+      "children": [
+        {
+          "id": "pads",
+          "name": {
+            "ka": "პადები",
+            "en": "Pads"
+          }
+        },
+        {
+          "id": "seats",
+          "name": {
+            "ka": "დასაჯდომი",
+            "en": "Seats"
+          }
+        },
+        {
+          "id": "alarms",
+          "name": {
+            "ka": "სიგნალი/სიგნალიზაცია",
+            "en": "Horns & alarms"
+          }
+        },
+        {
+          "id": "lights",
+          "name": {
+            "ka": "ციმციმა",
+            "en": "Flashing lights"
+          }
+        },
+        {
+          "id": "locks",
+          "name": {
+            "ka": "საკეტი",
+            "en": "Locks"
+          }
+        },
+        {
+          "id": "mirrors",
+          "name": {
+            "ka": "სარკე",
+            "en": "Mirrors"
+          }
+        }
+      ]
+    },
+    {
+      "id": "protection",
+      "name": {
+        "ka": "დამცავები",
+        "en": "Protective gear"
+      },
+      "children": [
+        {
+          "id": "helmets",
+          "name": {
+            "ka": "ჩაფხუტი",
+            "en": "Helmets"
+          }
+        },
+        {
+          "id": "knee",
+          "name": {
+            "ka": "სამუხლე",
+            "en": "Knee guards"
+          }
+        },
+        {
+          "id": "elbow",
+          "name": {
+            "ka": "საიდაყვე",
+            "en": "Elbow guards"
+          }
+        },
+        {
+          "id": "wrist",
+          "name": {
+            "ka": "მაჯის დამცავი",
+            "en": "Wrist guards"
+          }
+        },
+        {
+          "id": "body",
+          "name": {
+            "ka": "სხეულის დამცავი",
+            "en": "Body armour"
+          }
+        },
+        {
+          "id": "shorts",
+          "name": {
+            "ka": "შორტი",
+            "en": "Padded shorts"
+          }
+        },
+        {
+          "id": "shoes",
+          "name": {
+            "ka": "ფეხსაცმელი",
+            "en": "Shoes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "print3d",
+      "name": {
+        "ka": "3D ბეჭდვა",
+        "en": "3D printing"
+      },
+      "children": [
+        {
+          "id": "leaperkim",
+          "name": {
+            "ka": "LEAPERKIM",
+            "en": "LEAPERKIM"
+          },
+          "children": [
+            {
+              "id": "sherman-p",
+              "name": {
+                "ka": "Sherman-P",
+                "en": "Sherman-P"
+              }
+            },
+            {
+              "id": "lynx-s",
+              "name": {
+                "ka": "Lynx-S",
+                "en": "Lynx-S"
+              }
+            },
+            {
+              "id": "patton-s",
+              "name": {
+                "ka": "Patton-S",
+                "en": "Patton-S"
+              }
+            }
+          ]
+        },
+        {
+          "id": "nosfet",
+          "name": {
+            "ka": "NOSFET",
+            "en": "NOSFET"
+          },
+          "children": [
+            {
+              "id": "aero",
+              "name": {
+                "ka": "Aero",
+                "en": "Aero"
+              }
+            },
+            {
+              "id": "aeon",
+              "name": {
+                "ka": "Aeon",
+                "en": "Aeon"
+              }
+            },
+            {
+              "id": "xeno",
+              "name": {
+                "ka": "Xeno",
+                "en": "Xeno"
+              }
+            },
+            {
+              "id": "apex",
+              "name": {
+                "ka": "Apex",
+                "en": "Apex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "pads-universal-2",
+      "cat": "accessories/pads",
+      "name": {
+        "ka": "2 ნაწილიანი უნივერსალი",
+        "en": "2-piece universal pads"
+      },
+      "priceGel": 150
+    },
+    {
+      "id": "pads-universal-3",
+      "cat": "accessories/pads",
+      "name": {
+        "ka": "3 ნაწილიანი უნივერსალი",
+        "en": "3-piece universal pads"
+      },
+      "priceGel": 250
+    },
+    {
+      "id": "pads-nosfet-aeon",
+      "cat": "accessories/pads",
+      "name": {
+        "ka": "NOSFET Aeon-სთვის",
+        "en": "For NOSFET Aeon"
+      },
+      "priceGel": 250
+    },
+    {
+      "id": "pads-nosfet-xeno",
+      "cat": "accessories/pads",
+      "name": {
+        "ka": "NOSFET Xeno-სთვის",
+        "en": "For NOSFET Xeno"
+      },
+      "priceGel": 260
+    },
+    {
+      "id": "pads-leaperkim-all",
+      "cat": "accessories/pads",
+      "name": {
+        "ka": "უნივერსალი LEAPERKIM-სთვის",
+        "en": "Universal pads for LEAPERKIM"
+      },
+      "priceGel": 250
+    },
+    {
+      "id": "seat-lynx-s",
+      "cat": "accessories/seats",
+      "name": {
+        "ka": "Lynx-S-სთვის",
+        "en": "For Lynx-S"
+      },
+      "priceGel": 240
+    },
+    {
+      "id": "seat-nosfet-aeon-aero",
+      "cat": "accessories/seats",
+      "name": {
+        "ka": "Aeon და Aero-სთვის",
+        "en": "For Aeon and Aero"
+      },
+      "priceGel": 220
+    },
+    {
+      "id": "seat-sherman-p",
+      "cat": "accessories/seats",
+      "name": {
+        "ka": "Sherman-P-სთვის",
+        "en": "For Sherman-P"
+      },
+      "priceGel": 240
+    },
+    {
+      "id": "seat-nosfet-xeno",
+      "cat": "accessories/seats",
+      "name": {
+        "ka": "Xeno-სთვის",
+        "en": "For Xeno"
+      },
+      "priceGel": 200
+    },
+    {
+      "id": "alarm-pidzoom-fh60",
+      "cat": "accessories/alarms",
+      "priceGel": 200,
+      "name": {
+        "ka": "Pidzoom FH60",
+        "en": "Pidzoom FH60"
+      },
+      "blurb": {
+        "ka": "120 dB უსადენო საყვირი თითის პულტით და მოძრაობის სიგნალიზაციით.",
+        "en": "120 dB wireless horn with a finger remote and a motion alarm."
+      },
       "desc": {
         "ka": "PIDZOOM Finger Horn FH60: უფრო ხმამაღალი უსადენო საყვირი ქალაქგარეთ და მანქანების ნაკადში სასიარულოდ. პულტი თითზე იკეთება: ცენტრალურ ღილაკზე დაჭერით საყვირი ირთვება, დანარჩენი ღილაკებით კი მოძრაობის სიგნალიზაცია ირთვება და ითიშება. თუ ჩართული სიგნალიზაციისას ბორბალს ვინმე შეეხება, საყვირი ხმას გამოსცემს. განკუთვნილია მონობორბლის, OneWheel-ის, სკეიტბორდის, სკუტერის და ველოსიპედის რაიდერებისთვის.",
         "en": "PIDZOOM Finger Horn FH60: a louder wireless horn for suburban roads and traffic. The remote is worn on a finger: the centre button sounds the horn, the other buttons arm and disarm the motion alarm. If someone moves the wheel while the alarm is armed, the horn sounds. Made for riders of electric unicycles, OneWheels, skateboards, scooters and bikes."
       },
       "specs": [
-        { "k": { "ka": "ხმის სიძლიერე", "en": "Sound level" }, "v": "120 dB" },
-        { "k": { "ka": "საყვირის დიამეტრი", "en": "Horn diameter" }, "v": { "ka": "70 მმ", "en": "70 mm" } },
-        { "k": { "ka": "წონა", "en": "Weight" }, "v": { "ka": "250 გ", "en": "250 g" } },
-        { "k": { "ka": "ბატარეა", "en": "Battery" }, "v": "780 mAh (7.4 V)" },
-        { "k": { "ka": "ხმა", "en": "Sound" }, "v": { "ka": "ელექტრონული საყვირი", "en": "Electronic horn" } },
-        { "k": { "ka": "სიგნალიზაცია", "en": "Alarm" }, "v": { "ka": "მოძრაობის სენსორი, ირთვება პულტით", "en": "Motion sensor, armed from the remote" } }
+        {
+          "k": {
+            "ka": "ხმის სიძლიერე",
+            "en": "Sound level"
+          },
+          "v": "120 dB"
+        },
+        {
+          "k": {
+            "ka": "საყვირის დიამეტრი",
+            "en": "Horn diameter"
+          },
+          "v": {
+            "ka": "70 მმ",
+            "en": "70 mm"
+          }
+        },
+        {
+          "k": {
+            "ka": "წონა",
+            "en": "Weight"
+          },
+          "v": {
+            "ka": "250 გ",
+            "en": "250 g"
+          }
+        },
+        {
+          "k": {
+            "ka": "ბატარეა",
+            "en": "Battery"
+          },
+          "v": "780 mAh (7.4 V)"
+        },
+        {
+          "k": {
+            "ka": "ხმა",
+            "en": "Sound"
+          },
+          "v": {
+            "ka": "ელექტრონული საყვირი",
+            "en": "Electronic horn"
+          }
+        },
+        {
+          "k": {
+            "ka": "სიგნალიზაცია",
+            "en": "Alarm"
+          },
+          "v": {
+            "ka": "მოძრაობის სენსორი, ირთვება პულტით",
+            "en": "Motion sensor, armed from the remote"
+          }
+        }
       ]
     },
     {
-      "id": "alarm-pidzoom-fh30", "cat": "accessories/alarms", "priceGel": 100,
-      "name": { "ka": "Pidzoom FH30", "en": "Pidzoom FH30" },
-      "blurb": { "ka": "115 dB კომპაქტური საყვირი თითის პულტით, სიგნალიზაციით და Type-C დატენვით.", "en": "Compact 115 dB horn with a finger remote, motion alarm and Type-C charging." },
+      "id": "alarm-pidzoom-fh30",
+      "cat": "accessories/alarms",
+      "priceGel": 100,
+      "name": {
+        "ka": "Pidzoom FH30",
+        "en": "Pidzoom FH30"
+      },
+      "blurb": {
+        "ka": "115 dB კომპაქტური საყვირი თითის პულტით, სიგნალიზაციით და Type-C დატენვით.",
+        "en": "Compact 115 dB horn with a finger remote, motion alarm and Type-C charging."
+      },
       "desc": {
         "ka": "PIDZOOM Finger Horn FH30: პატარა და მსუბუქი (66 გ) უსადენო საყვირი ველობილიკებისთვის და ქალაქისთვის. პულტი თითზე ან საჭეზე მაგრდება: ცენტრალური ღილაკით საყვირი ირთვება, ზედა და ქვედა ღილაკებით მოძრაობის სიგნალიზაცია ირთვება და ითიშება. ერთი დატენვა 3–6 თვე ყოფნის. დამაგრება შეიძლება სამაგრით, Velcro-თი ან წებოვანი ფირფიტით. განკუთვნილია მონობორბლის, OneWheel-ის, სკეიტბორდის, სკუტერის და ველოსიპედის რაიდერებისთვის.",
         "en": "PIDZOOM Finger Horn FH30: a small, light (66 g) wireless horn for bike paths and the city. The remote goes on a finger or the handlebar: the centre button sounds the horn, the top and bottom buttons arm and disarm the motion alarm. One charge lasts 3–6 months. Mounts with a clamp base, Velcro or an adhesive pad. Made for riders of electric unicycles, OneWheels, skateboards, scooters and bikes."
       },
       "specs": [
-        { "k": { "ka": "ხმის სიძლიერე", "en": "Sound level" }, "v": "115 dB" },
-        { "k": { "ka": "ზომა", "en": "Size" }, "v": { "ka": "46 × 43 × 41 მმ", "en": "46 × 43 × 41 mm" } },
-        { "k": { "ka": "წონა", "en": "Weight" }, "v": { "ka": "66 გ", "en": "66 g" } },
-        { "k": { "ka": "ბატარეა", "en": "Battery" }, "v": "400 mAh (3.7 V)" },
-        { "k": { "ka": "ერთი დატენვა", "en": "One charge lasts" }, "v": { "ka": "3–6 თვე", "en": "3–6 months" } },
-        { "k": { "ka": "დატენვა", "en": "Charging" }, "v": { "ka": "USB Type-C, სრულად ~4 სთ (5 V, 2 A-მდე)", "en": "USB Type-C, full in ~4 h (5 V, up to 2 A)" } },
-        { "k": { "ka": "წყალგამძლეობა", "en": "Water resistance" }, "v": "IPX5" },
-        { "k": { "ka": "ხმა", "en": "Sound" }, "v": { "ka": "ელექტრონული საყვირი და ზარის ხმა", "en": "Electronic horn and bell sound" } },
-        { "k": { "ka": "პულტი", "en": "Remote" }, "v": { "ka": "Ø31 × 15 მმ, 2 × CR2016 ელემენტი", "en": "Ø31 × 15 mm, 2 × CR2016 cells" } },
-        { "k": { "ka": "პულტის რადიუსი", "en": "Remote range" }, "v": { "ka": "4 მ-მდე", "en": "Up to 4 m" } }
+        {
+          "k": {
+            "ka": "ხმის სიძლიერე",
+            "en": "Sound level"
+          },
+          "v": "115 dB"
+        },
+        {
+          "k": {
+            "ka": "ზომა",
+            "en": "Size"
+          },
+          "v": {
+            "ka": "46 × 43 × 41 მმ",
+            "en": "46 × 43 × 41 mm"
+          }
+        },
+        {
+          "k": {
+            "ka": "წონა",
+            "en": "Weight"
+          },
+          "v": {
+            "ka": "66 გ",
+            "en": "66 g"
+          }
+        },
+        {
+          "k": {
+            "ka": "ბატარეა",
+            "en": "Battery"
+          },
+          "v": "400 mAh (3.7 V)"
+        },
+        {
+          "k": {
+            "ka": "ერთი დატენვა",
+            "en": "One charge lasts"
+          },
+          "v": {
+            "ka": "3–6 თვე",
+            "en": "3–6 months"
+          }
+        },
+        {
+          "k": {
+            "ka": "დატენვა",
+            "en": "Charging"
+          },
+          "v": {
+            "ka": "USB Type-C, სრულად ~4 სთ (5 V, 2 A-მდე)",
+            "en": "USB Type-C, full in ~4 h (5 V, up to 2 A)"
+          }
+        },
+        {
+          "k": {
+            "ka": "წყალგამძლეობა",
+            "en": "Water resistance"
+          },
+          "v": "IPX5"
+        },
+        {
+          "k": {
+            "ka": "ხმა",
+            "en": "Sound"
+          },
+          "v": {
+            "ka": "ელექტრონული საყვირი და ზარის ხმა",
+            "en": "Electronic horn and bell sound"
+          }
+        },
+        {
+          "k": {
+            "ka": "პულტი",
+            "en": "Remote"
+          },
+          "v": {
+            "ka": "Ø31 × 15 მმ, 2 × CR2016 ელემენტი",
+            "en": "Ø31 × 15 mm, 2 × CR2016 cells"
+          }
+        },
+        {
+          "k": {
+            "ka": "პულტის რადიუსი",
+            "en": "Remote range"
+          },
+          "v": {
+            "ka": "4 მ-მდე",
+            "en": "Up to 4 m"
+          }
+        }
       ]
     },
     {
-      "id": "mirror-pidzoom-helmet", "cat": "accessories/mirrors", "priceGel": 130,
-      "name": { "ka": "Pidzoom ჩაფხუტის სარკე", "en": "Pidzoom helmet mirror" },
-      "blurb": { "ka": "ჩაფხუტზე სამაგრი უკანა ხედის სარკე: ამოზნექილი და ბრტყელი სარკე, სამი სიგრძის ღერო.", "en": "Helmet-mounted rear-view mirror: convex and flat mirrors, three arm lengths." },
+      "id": "mirror-pidzoom-helmet",
+      "cat": "accessories/mirrors",
+      "priceGel": 130,
+      "name": {
+        "ka": "Pidzoom ჩაფხუტის სარკე",
+        "en": "Pidzoom helmet mirror"
+      },
+      "blurb": {
+        "ka": "ჩაფხუტზე სამაგრი უკანა ხედის სარკე: ამოზნექილი და ბრტყელი სარკე, სამი სიგრძის ღერო.",
+        "en": "Helmet-mounted rear-view mirror: convex and flat mirrors, three arm lengths."
+      },
       "desc": {
         "ka": "PIDZOOM Helmet Mirror: უკანა ხედის სარკე ჩაფხუტზე, შექმნილი ელექტრო ტრანსპორტის რაიდერების საზოგადოებასთან ერთად. კომპლექტში ორი სარკეა: ამოზნექილი ფართო ხედისთვის და ბრტყელი უფრო ზუსტი, დეტალური ხედისთვის. ღეროს სამი სიგრძე და ოთხი სახის საძირე ნებისმიერ ჩაფხუტზე დამაგრების საშუალებას იძლევა. ორი სფერული სახსარი და ხელით მოსაჭერი ხრახნი კუთხეს მარტივად აწყობს და მყარად აფიქსირებს. სტაბილურია ~96 კმ/სთ-მდე სიჩქარეზე და ნახტომებზეც; ღეროს მომრგვალებული კიდეები ბასრი კუთხეების გარეშეა. განკუთვნილია მონობორბლის, სკუტერის და ველოსიპედის რაიდერებისთვის.",
         "en": "PIDZOOM Helmet Mirror: a rear-view mirror for your helmet, designed with input from the electric-vehicle riding community. It comes with two mirrors: convex for a wider view and flat for a more focused, detailed one. Three arm lengths and four base types fit any helmet. Two ball joints and thumb nuts make it easy to set the angle and lock it. Stable at up to ~96 km/h (60 mph) and over trail jumps; the arm has rounded edges with no sharp corners. Made for electric unicycle, scooter and bike riders."
       },
       "specs": [
-        { "k": { "ka": "სარკეები", "en": "Mirrors" }, "v": { "ka": "ამოზნექილი და ბრტყელი", "en": "Convex and flat" } },
-        { "k": { "ka": "ღერო", "en": "Arm" }, "v": { "ka": "3 სიგრძე, მომრგვალებული კიდეები", "en": "3 lengths, rounded edges" } },
-        { "k": { "ka": "საძირე", "en": "Bases" }, "v": { "ka": "4 სახის, ნებისმიერი ჩაფხუტისთვის", "en": "4 types, for any helmet" } },
-        { "k": { "ka": "რეგულირება", "en": "Adjustment" }, "v": { "ka": "2 სფერული სახსარი, ხელის ხრახნით", "en": "2 ball joints with thumb nuts" } },
-        { "k": { "ka": "სტაბილურობა", "en": "Stability" }, "v": { "ka": "~96 კმ/სთ-მდე (60 mph)", "en": "Up to ~96 km/h (60 mph)" } }
+        {
+          "k": {
+            "ka": "სარკეები",
+            "en": "Mirrors"
+          },
+          "v": {
+            "ka": "ამოზნექილი და ბრტყელი",
+            "en": "Convex and flat"
+          }
+        },
+        {
+          "k": {
+            "ka": "ღერო",
+            "en": "Arm"
+          },
+          "v": {
+            "ka": "3 სიგრძე, მომრგვალებული კიდეები",
+            "en": "3 lengths, rounded edges"
+          }
+        },
+        {
+          "k": {
+            "ka": "საძირე",
+            "en": "Bases"
+          },
+          "v": {
+            "ka": "4 სახის, ნებისმიერი ჩაფხუტისთვის",
+            "en": "4 types, for any helmet"
+          }
+        },
+        {
+          "k": {
+            "ka": "რეგულირება",
+            "en": "Adjustment"
+          },
+          "v": {
+            "ka": "2 სფერული სახსარი, ხელის ხრახნით",
+            "en": "2 ball joints with thumb nuts"
+          }
+        },
+        {
+          "k": {
+            "ka": "სტაბილურობა",
+            "en": "Stability"
+          },
+          "v": {
+            "ka": "~96 კმ/სთ-მდე (60 mph)",
+            "en": "Up to ~96 km/h (60 mph)"
+          }
+        }
       ]
     },
     {
-      "id": "mirror-wrist", "cat": "accessories/mirrors", "priceGel": 60,
-      "name": { "ka": "მაჯის სარკე", "en": "Wrist mirror" },
-      "blurb": { "ka": "ამოზნექილი სარკე Velcro-ს სამაგრით, ხელზე ან ხელთათმანზე.", "en": "A convex mirror on a Velcro strap, worn on the hand or glove." },
+      "id": "mirror-wrist",
+      "cat": "accessories/mirrors",
+      "priceGel": 60,
+      "name": {
+        "ka": "მაჯის სარკე",
+        "en": "Wrist mirror"
+      },
+      "blurb": {
+        "ka": "ამოზნექილი სარკე Velcro-ს სამაგრით, ხელზე ან ხელთათმანზე.",
+        "en": "A convex mirror on a Velcro strap, worn on the hand or glove."
+      },
       "desc": {
         "ka": "კომპაქტური უკანა ხედის სარკე, რომელიც ხელზე იკეთება. Velcro-ს რეგულირებადი ღვედი ხელისგულზე ან ხელთათმანზე სწრაფად მაგრდება, ასე რომ, უკან გასახედად საკმარისია ხელის აწევა. ამოზნექილი ლინზა ფართო ხედს იძლევა და დამზადებულია დარტყმაგამძლე აკრილისგან. როცა არ გჭირდება, პატარა ზომის გამო ადვილად ინახება.",
         "en": "A compact rear-view mirror you wear on your hand. The adjustable Velcro strap goes around the palm or a glove in seconds, so a look behind is just a raise of the hand away. The convex lens gives a wide view and is made of impact-resistant acrylic. Small enough to stow easily when you don't need it."
       },
       "specs": [
-        { "k": { "ka": "ლინზა", "en": "Lens" }, "v": { "ka": "ამოზნექილი, დარტყმაგამძლე აკრილი", "en": "Convex, impact-resistant acrylic" } },
-        { "k": { "ka": "დამაგრება", "en": "Mounting" }, "v": { "ka": "Velcro-ს რეგულირებადი ღვედი ბალთით", "en": "Adjustable Velcro strap with buckle" } },
-        { "k": { "ka": "ფერი", "en": "Colour" }, "v": { "ka": "შავი", "en": "Black" } }
+        {
+          "k": {
+            "ka": "ლინზა",
+            "en": "Lens"
+          },
+          "v": {
+            "ka": "ამოზნექილი, დარტყმაგამძლე აკრილი",
+            "en": "Convex, impact-resistant acrylic"
+          }
+        },
+        {
+          "k": {
+            "ka": "დამაგრება",
+            "en": "Mounting"
+          },
+          "v": {
+            "ka": "Velcro-ს რეგულირებადი ღვედი ბალთით",
+            "en": "Adjustable Velcro strap with buckle"
+          }
+        },
+        {
+          "k": {
+            "ka": "ფერი",
+            "en": "Colour"
+          },
+          "v": {
+            "ka": "შავი",
+            "en": "Black"
+          }
+        }
       ]
     }
   ],
@@ -251,7 +710,26 @@ window.CATALOG = {
           "Kickstand, trolley handle, two-piece mudguard and three-mode lights with a daytime running light."
         ]
       },
-      "specs": { "motorW": 2000, "peakW": 5000, "batteryWh": 1110, "voltage": 126, "cells": "Samsung 50S 21700", "topSpeedKmh": 50, "rangeKm": 60, "tire": "3.0-10", "suspensionMm": 70, "suspType": "hydraulic", "weightKg": 24.5, "chargerA": 5, "chargeH": "2.5-3", "fastA": 10, "fastH": "1.5", "maxLoadKg": 120, "climbDeg": null, "ip": "IPX6" }
+      "specs": {
+        "motorW": 2000,
+        "peakW": 5000,
+        "batteryWh": 1110,
+        "voltage": 126,
+        "cells": "Samsung 50S 21700",
+        "topSpeedKmh": 50,
+        "rangeKm": 60,
+        "tire": "3.0-10",
+        "suspensionMm": 70,
+        "suspType": "hydraulic",
+        "weightKg": 24.5,
+        "chargerA": 5,
+        "chargeH": "2.5-3",
+        "fastA": 10,
+        "fastH": "1.5",
+        "maxLoadKg": 120,
+        "climbDeg": null,
+        "ip": "IPX6"
+      }
     },
     {
       "id": "nosfet-aeon",
@@ -281,7 +759,26 @@ window.CATALOG = {
           "Kickstand and folding trolley handle."
         ]
       },
-      "specs": { "motorW": 2200, "peakW": 8000, "batteryWh": 1300, "voltage": 151, "cells": "Samsung 50S 21700", "topSpeedKmh": 60, "rangeKm": 80, "tire": "3.0-12", "suspensionMm": 90, "suspType": "hydraulic", "weightKg": 29, "chargerA": 5, "chargeH": "2-3", "fastA": 10, "fastH": "1.5", "maxLoadKg": 120, "climbDeg": null, "ip": "IPX6" }
+      "specs": {
+        "motorW": 2200,
+        "peakW": 8000,
+        "batteryWh": 1300,
+        "voltage": 151,
+        "cells": "Samsung 50S 21700",
+        "topSpeedKmh": 60,
+        "rangeKm": 80,
+        "tire": "3.0-12",
+        "suspensionMm": 90,
+        "suspType": "hydraulic",
+        "weightKg": 29,
+        "chargerA": 5,
+        "chargeH": "2-3",
+        "fastA": 10,
+        "fastH": "1.5",
+        "maxLoadKg": 120,
+        "climbDeg": null,
+        "ip": "IPX6"
+      }
     },
     {
       "id": "nosfet-xeno",
@@ -309,7 +806,26 @@ window.CATALOG = {
           "Over-the-air firmware updates from the Nosfet app. The BMS protects against short circuit, overcharge and overheating."
         ]
       },
-      "specs": { "motorW": 2500, "peakW": 10000, "batteryWh": 2200, "voltage": 126, "cells": "Samsung 50S 21700", "topSpeedKmh": 75, "rangeKm": 110, "tire": "80/90-14", "suspensionMm": 90, "suspType": "hydraulic", "weightKg": 33, "chargerA": 5, "chargeH": "5", "fastA": 5, "fastH": "5", "maxLoadKg": 120, "climbDeg": null, "ip": "IPX6" }
+      "specs": {
+        "motorW": 2500,
+        "peakW": 10000,
+        "batteryWh": 2200,
+        "voltage": 126,
+        "cells": "Samsung 50S 21700",
+        "topSpeedKmh": 75,
+        "rangeKm": 110,
+        "tire": "80/90-14",
+        "suspensionMm": 90,
+        "suspType": "hydraulic",
+        "weightKg": 33,
+        "chargerA": 5,
+        "chargeH": "5",
+        "fastA": 5,
+        "fastH": "5",
+        "maxLoadKg": 120,
+        "climbDeg": null,
+        "ip": "IPX6"
+      }
     },
     {
       "id": "nosfet-apex",
@@ -339,7 +855,26 @@ window.CATALOG = {
           "The kickstand folds away on a hard drop instead of snapping, and the mudguard breaks away on impact."
         ]
       },
-      "specs": { "motorW": 3200, "peakW": null, "batteryWh": 2700, "voltage": 151, "cells": "Samsung 50S 21700", "topSpeedKmh": 90, "rangeKm": 130, "tire": "80/90-14", "suspensionMm": 150, "suspType": "hydraulic", "weightKg": 38.8, "chargerA": 5, "chargeH": "4", "fastA": 20, "fastH": "2", "maxLoadKg": 136, "climbDeg": null, "ip": "IPX6" }
+      "specs": {
+        "motorW": 3200,
+        "peakW": null,
+        "batteryWh": 2700,
+        "voltage": 151,
+        "cells": "Samsung 50S 21700",
+        "topSpeedKmh": 90,
+        "rangeKm": 130,
+        "tire": "80/90-14",
+        "suspensionMm": 150,
+        "suspType": "hydraulic",
+        "weightKg": 38.8,
+        "chargerA": 5,
+        "chargeH": "4",
+        "fastA": 20,
+        "fastH": "2",
+        "maxLoadKg": 136,
+        "climbDeg": null,
+        "ip": "IPX6"
+      }
     },
     {
       "id": "leaperkim-patton-s",
@@ -369,7 +904,26 @@ window.CATALOG = {
           "Two charge ports: up to 20 A with matching chargers."
         ]
       },
-      "specs": { "motorW": 3000, "peakW": 7000, "batteryWh": 2220, "voltage": 126, "cells": "Samsung 50S 21700, 30S4P", "topSpeedKmh": 80, "rangeKm": 110, "tire": "3.0-12", "suspensionMm": 80, "suspType": "hydraulic", "weightKg": 36.5, "chargerA": 5, "chargeH": "4.5", "fastA": 20, "fastH": "1.5", "maxLoadKg": 145, "climbDeg": 40, "ip": null }
+      "specs": {
+        "motorW": 3000,
+        "peakW": 7000,
+        "batteryWh": 2220,
+        "voltage": 126,
+        "cells": "Samsung 50S 21700, 30S4P",
+        "topSpeedKmh": 80,
+        "rangeKm": 110,
+        "tire": "3.0-12",
+        "suspensionMm": 80,
+        "suspType": "hydraulic",
+        "weightKg": 36.5,
+        "chargerA": 5,
+        "chargeH": "4.5",
+        "fastA": 20,
+        "fastH": "1.5",
+        "maxLoadKg": 145,
+        "climbDeg": 40,
+        "ip": null
+      }
     },
     {
       "id": "leaperkim-lynx-s",
@@ -387,7 +941,7 @@ window.CATALOG = {
           "36 MOSFET-იანი კონტროლერი 840 ამპერი პიკური დენით; ძრავს ტემპერატურის სენსორი აქვს.",
           "90 მმ FastAce ჰიდრავლიკური ამორტიზაცია ზამბარით და ჰაერის კამერით; შეკუმშვა და დაბრუნება ორივე მხარეს რეგულირდება.",
           "დიდი წვეტიანი პედლები სამ სიმაღლეზე ყენდება. ფეხის კაუჭები და დარტყმაგამძლე დასაკეცი სადგამი ჩაშენებულია.",
-          "დატენვა 15 ამპერამდე (მწარმოებლის ინსტრუქციით): 10 ამპერით ბატარეა დაახლოებით 2 საათში ივსება.",
+          "დატენვა 15 ამპერამდე (მწარმოებლის ინსტრუქციით): 10 ამპერით ბატარეა დაახლოებით 2 საათში ივსება."
         ],
         "en": [
           "C42 motor with a 42 mm stator: 25% more power than the original Lynx.",
@@ -397,7 +951,26 @@ window.CATALOG = {
           "Charging up to 15 A (per the manufacturer's manual): at 10 A the pack fills in about 2 hours."
         ]
       },
-      "specs": { "motorW": 3800, "peakW": 10000, "batteryWh": 2700, "voltage": 151, "cells": "Samsung 50S 21700", "topSpeedKmh": 100, "rangeKm": 130, "tire": "80/90-14", "suspensionMm": 90, "suspType": "hydraulicAir", "weightKg": 42.5, "chargerA": 5, "chargeH": "4", "fastA": 15, "fastH": "1.5", "maxLoadKg": 150, "climbDeg": 45, "ip": null }
+      "specs": {
+        "motorW": 3800,
+        "peakW": 10000,
+        "batteryWh": 2700,
+        "voltage": 151,
+        "cells": "Samsung 50S 21700",
+        "topSpeedKmh": 100,
+        "rangeKm": 130,
+        "tire": "80/90-14",
+        "suspensionMm": 90,
+        "suspType": "hydraulicAir",
+        "weightKg": 42.5,
+        "chargerA": 5,
+        "chargeH": "4",
+        "fastA": 15,
+        "fastH": "1.5",
+        "maxLoadKg": 150,
+        "climbDeg": 45,
+        "ip": null
+      }
     },
     {
       "id": "leaperkim-sherman-p",
@@ -427,11 +1000,27 @@ window.CATALOG = {
           "Hidden trolley handle, folding kickstand, toe hooks and IPX6 water resistance."
         ]
       },
-      "specs": { "motorW": 3800, "peakW": 10000, "batteryWh": 4700, "voltage": 176, "cells": "Samsung 50S 21700, 42S6P", "topSpeedKmh": 120, "rangeKm": 230, "tire": "80/90-14", "suspensionMm": 90, "suspType": "hydraulicAir", "weightKg": 52, "chargerA": 5, "chargeH": "6", "fastA": 20, "fastH": "1.5", "maxLoadKg": 150, "climbDeg": null, "ip": "IPX6" }
+      "specs": {
+        "motorW": 3800,
+        "peakW": 10000,
+        "batteryWh": 4700,
+        "voltage": 176,
+        "cells": "Samsung 50S 21700, 42S6P",
+        "topSpeedKmh": 120,
+        "rangeKm": 230,
+        "tire": "80/90-14",
+        "suspensionMm": 90,
+        "suspType": "hydraulicAir",
+        "weightKg": 52,
+        "chargerA": 5,
+        "chargeH": "6",
+        "fastA": 20,
+        "fastH": "1.5",
+        "maxLoadKg": 150,
+        "climbDeg": null,
+        "ip": "IPX6"
+      }
     },
-    /* KingSong: 14D Pro და 16S Pro kingsong.com-ის მონაცემებიდან (16S Pro: მომხმარებლის
-       სახელმძღვანელოც) და ევროპელი გამყიდველებიდან; F18 kingsongeurope.com-ის ცხრილიდან;
-       F16 KingSong-ის ოფიციალური მონაცემებიდან (newatlas.com) და ewheels.com-იდან. 2026-11-22. */
     {
       "id": "kingsong-14d-pro",
       "brand": "kingsong",
@@ -458,7 +1047,26 @@ window.CATALOG = {
           "Maximum rider weight 120 kg."
         ]
       },
-      "specs": { "motorW": 800, "peakW": 2400, "batteryWh": 420, "voltage": 67, "cells": "Samsung 35E 18650", "topSpeedKmh": 30, "rangeKm": 35, "tire": "14x2.125", "suspensionMm": 0, "suspType": "none", "weightKg": 14.5, "chargerA": 2, "chargeH": "3.5", "fastA": 2, "fastH": "3.5", "maxLoadKg": 120, "climbDeg": null, "ip": null }
+      "specs": {
+        "motorW": 800,
+        "peakW": 2400,
+        "batteryWh": 420,
+        "voltage": 67,
+        "cells": "Samsung 35E 18650",
+        "topSpeedKmh": 30,
+        "rangeKm": 35,
+        "tire": "14x2.125",
+        "suspensionMm": 0,
+        "suspType": "none",
+        "weightKg": 14.5,
+        "chargerA": 2,
+        "chargeH": "3.5",
+        "fastA": 2,
+        "fastH": "3.5",
+        "maxLoadKg": 120,
+        "climbDeg": null,
+        "ip": null
+      }
     },
     {
       "id": "kingsong-16s-pro",
@@ -486,7 +1094,26 @@ window.CATALOG = {
           "About 7 hours to charge with the included charger, about 3.5 hours with an optional 5 A fast charger."
         ]
       },
-      "specs": { "motorW": 1200, "peakW": 3800, "batteryWh": 840, "voltage": 67, "cells": "Samsung 35E 18650", "topSpeedKmh": 40, "rangeKm": 70, "tire": "16x2.125", "suspensionMm": 0, "suspType": "none", "weightKg": 17.4, "chargerA": 2, "chargeH": "7", "fastA": 5, "fastH": "3.5", "maxLoadKg": 120, "climbDeg": null, "ip": null }
+      "specs": {
+        "motorW": 1200,
+        "peakW": 3800,
+        "batteryWh": 840,
+        "voltage": 67,
+        "cells": "Samsung 35E 18650",
+        "topSpeedKmh": 40,
+        "rangeKm": 70,
+        "tire": "16x2.125",
+        "suspensionMm": 0,
+        "suspType": "none",
+        "weightKg": 17.4,
+        "chargerA": 2,
+        "chargeH": "7",
+        "fastA": 5,
+        "fastH": "3.5",
+        "maxLoadKg": 120,
+        "climbDeg": null,
+        "ip": null
+      }
     },
     {
       "id": "kingsong-f16",
@@ -516,7 +1143,26 @@ window.CATALOG = {
           "Carbon-fibre handle, dot-matrix display and over-the-air firmware updates."
         ]
       },
-      "specs": { "motorW": 3500, "peakW": 10000, "batteryWh": 2200, "voltage": 126, "cells": "Samsung 50S 21700", "topSpeedKmh": 80, "rangeKm": 110, "tire": "3.0-12", "suspensionMm": 80, "suspType": "hydraulic", "weightKg": 38, "chargerA": 5, "chargeH": "4-5", "fastA": 10, "fastH": "2.5", "maxLoadKg": 120, "climbDeg": 45, "ip": "IP54" }
+      "specs": {
+        "motorW": 3500,
+        "peakW": 10000,
+        "batteryWh": 2200,
+        "voltage": 126,
+        "cells": "Samsung 50S 21700",
+        "topSpeedKmh": 80,
+        "rangeKm": 110,
+        "tire": "3.0-12",
+        "suspensionMm": 80,
+        "suspType": "hydraulic",
+        "weightKg": 38,
+        "chargerA": 5,
+        "chargeH": "4-5",
+        "fastA": 10,
+        "fastH": "2.5",
+        "maxLoadKg": 120,
+        "climbDeg": 45,
+        "ip": "IP54"
+      }
     },
     {
       "id": "kingsong-f18",
@@ -544,7 +1190,26 @@ window.CATALOG = {
           "Magnesium alloy frame, carbon-fibre handle and built-in Apple Find My."
         ]
       },
-      "specs": { "motorW": 5000, "peakW": 9000, "batteryWh": 2664, "voltage": 151, "cells": "Samsung 50S 21700, 36S4P", "topSpeedKmh": 90, "rangeKm": 130, "tire": "2.75-14", "suspensionMm": 100, "suspType": "air", "weightKg": 41, "chargerA": 10, "chargeH": "2-3", "fastA": 20, "fastH": "1-1.5", "maxLoadKg": 140, "climbDeg": 45, "ip": "IPX6" }
+      "specs": {
+        "motorW": 5000,
+        "peakW": 9000,
+        "batteryWh": 2664,
+        "voltage": 151,
+        "cells": "Samsung 50S 21700, 36S4P",
+        "topSpeedKmh": 90,
+        "rangeKm": 130,
+        "tire": "2.75-14",
+        "suspensionMm": 100,
+        "suspType": "air",
+        "weightKg": 41,
+        "chargerA": 10,
+        "chargeH": "2-3",
+        "fastA": 20,
+        "fastH": "1-1.5",
+        "maxLoadKg": 140,
+        "climbDeg": 45,
+        "ip": "IPX6"
+      }
     }
   ]
 };

@@ -8,6 +8,35 @@ Every page is plain HTML generated ahead of time, so the text, prices and specs 
 Google and AI assistants without running any JavaScript. No npm, no framework: the build is one
 Node.js script with no dependencies.
 
+## Admin panel
+
+`https://zipi.ge/admin/` edits the catalogue without touching code. It covers:
+- **Products:** unicycles and other products (add, edit, delete).
+- **Prices:** quick price changes right in the list.
+- **Photos:** upload, reorder and choose the main photo.
+- **Content:** descriptions and specs in both languages.
+- **Site structure:** subcategories, brands, and the shop settings (WhatsApp number, warranty,
+  hours, stock status).
+
+Changes collect in the browser; "გამოაქვეყნე" sends them to GitHub as one commit, and the site
+rebuilds itself as usual. The panel shows when the new version is live.
+
+**Signing in:** the panel signs in with a GitHub fine-grained personal access token.
+- **Repository access:** only `Dipi-Pro/euc-ge`.
+- **Permission:** `Contents: Read and write`.
+
+The token stays in that browser and is sent only to `api.github.com`. Anyone without it can open
+the page but cannot change anything. If a device is lost, delete the token on GitHub.
+
+**What it writes:**
+- **Catalogue:** `data/catalog.js`, keeping the comment at the top and writing the data as JSON.
+- **Photos:** `assets/wheels/<id>/`, renumbered `1, 2, 3…` in the chosen order. Uploads are
+  converted to white-background JPG, at most 2000 px.
+
+The code is in `admin/` and has no dependencies. To test it locally without GitHub, open
+`/admin/?mock` on localhost. It then reads `/__mock/catalog.js` and `/__mock/tree.json`, and a
+publish only records what it would send in `window.__mockPublish`.
+
 ## How it gets published
 
 Push to `main`. GitHub Actions (`.github/workflows/pages.yml`) runs `node tools/build.mjs`,
@@ -33,6 +62,7 @@ uses the original photos; the live build has both.
 | `assets/app.js` | the interactive parts: slideshow, sort, comparison, photo gallery and full screen, theme, mobile menu |
 | `assets/wheels/<model-id>/` | product photos, one folder per model; `1.jpg` (or .png / .webp) is the main side-profile photo, then 2, 3, … |
 | `assets/icons/` | favicon, logo, default share image |
+| `admin/` | the admin panel at `/admin/` (see above) |
 | `tools/build/site.js` | the page templates and all SEO output |
 | `tools/build.mjs` | reads the sources, resizes photos, writes `_site/`, checks links |
 
@@ -78,15 +108,15 @@ Google. Set it to `"InStock"`, `"PreOrder"` or `"BackOrder"` (or per model with 
 
 ## Changing a price
 
-Open `data/catalog.js`, find the model, change the number after `priceGel`, push.
+Use the admin panel: type the new price in the list and press "გამოაქვეყნე".
 
-```js
-"priceGel": 9600,        // current price in lari, no spaces or commas
-"oldPriceGel": null,     // crossed-out price, or null for no discount
-```
+By hand: open `data/catalog.js`, find the model, change the number after `priceGel`, push.
+`priceGel` is the current price in lari, with no spaces or commas. `oldPriceGel` is the
+crossed-out price, or `null` when there is no discount.
 
-Keep the quotes and commas exactly as they are. If the build fails after an edit, a comma or a
-quote went missing.
+The data below the top comment is plain JSON, so it must not contain comments, and the quotes
+and commas must stay exactly as they are. If the build fails after an edit, a comma or a quote
+went missing.
 
 ## Specs and comparison
 
@@ -115,6 +145,10 @@ Every text is in `data/i18n.js`, once under `ka` and once under `en`. Change bot
 language keeps the old wording.
 
 ## Adding a model
+
+In the admin panel: "+ ახალი მონობორბალი", fill in the form, add photos, save, publish.
+
+By hand:
 
 1. Create the folder `assets/wheels/<id>/` and drop the photos in, named `1`, `2`, … (`1` is the main photo). The build makes
    the small versions by itself.

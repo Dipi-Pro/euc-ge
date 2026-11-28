@@ -1114,12 +1114,12 @@
     /* --- robots.txt: ყველა საძიებოს და AI-ს ღია ---------------------------- */
     files["/robots.txt"] = [
       "# ZIPI.GE: ყველა გვერდი ღიაა საძიებოებისთვის და ხელოვნური ინტელექტის ასისტენტებისთვის.",
-      "User-agent: *", "Allow: /", "",
+      "User-agent: *", "Allow: /", "Disallow: /admin/", "",
       "# AI ასისტენტები და მათი საძიებოები (ცალკე ჩამოწერილია, რომ ცხადი იყოს)",
       ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot",
         "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Bingbot", "YandexBot", "DuckDuckBot", "CCBot"]
         .map(function (b) { return "User-agent: " + b; }).join("\n"),
-      "Allow: /", "",
+      "Allow: /", "Disallow: /admin/", "",
       "Sitemap: " + SITE + "/sitemap.xml", ""
     ].join("\n");
 

@@ -166,6 +166,8 @@ const copyDir = (from, to) => {
 /* ორიგინალები: სარეზერვოდ და ძველი ბმულებისთვის */
 copyDir(SRC, path.join(OUT, "assets", "wheels"));
 copyDir(path.join(ROOT, "assets", "icons"), path.join(OUT, "assets", "icons"));
+/* ადმინ პანელი: zipi.ge/admin/ (იხ. admin/admin.js) */
+copyDir(path.join(ROOT, "admin"), path.join(OUT, "admin"));
 for (const f of ["favicon.svg", "favicon.ico"]) {
   const p = path.join(ROOT, "assets", "icons", f);
   if (fs.existsSync(p)) fs.copyFileSync(p, path.join(OUT, f));
