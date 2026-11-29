@@ -63,12 +63,16 @@ for (const x of ctx.CATALOG.extras || []) {
   }
 }
 
+/* რჩევები: content/tips/articles.tsv (slug, სათაური ka/en, აღწერა ka/en) და <slug>.ka.html / .en.html.
+   ინგლისური ცარიელია ან არ არის = ინგლისურ გვერდზე ქართული ჩანს. */
+const readOpt = (p) => (fs.existsSync(path.join(ROOT, p)) ? read(p) : "");
 const tips = read("content/tips/articles.tsv").split(/\r?\n/).filter((l) => l.trim()).map((line) => {
   const [slug, tka, ten, dka, den] = line.split("\t");
+  const bka = readOpt(`content/tips/${slug}.ka.html`), ben = readOpt(`content/tips/${slug}.en.html`);
   return {
     slug,
-    ka: { title: tka, desc: dka, body: read(`content/tips/${slug}.ka.html`) },
-    en: { title: ten, desc: den, body: read(`content/tips/${slug}.en.html`) }
+    ka: { title: tka, desc: dka || "", body: bka },
+    en: { title: (ten || "").trim() || tka, desc: (den || "").trim() || dka || "", body: ben.trim() ? ben : bka }
   };
 });
 const guide = { ka: read("content/guide.ka.html"), en: read("content/guide.en.html") };

@@ -703,7 +703,7 @@
         '<label class="sort"><span>' + esc(L.t("cat.sort")) + '</span><select id="sort">' + sel + "</select></label></div>\n" +
         '<div class="grid" id="grid">' + list.map(function (w) { return card(L, w, "h2"); }).join("") + "</div>\n" +
         '<div class="help panel"><h2>' + esc(L.t("catalog.help")) + "</h2>" +
-        '<div class="hero__cta"><a class="btn btn--ghost" href="' + U.tip(L.lang, "choosing-a-model") + '">' +
+        '<div class="hero__cta"><a class="btn btn--ghost" href="' + (tipTitle(L, "choosing-a-model") ? U.tip(L.lang, "choosing-a-model") : L.r.tips) + '">' +
         esc(tipTitle(L, "choosing-a-model") || L.t("nav.tips")) + " →</a>" +
         '<a class="btn btn--ghost" href="' + L.r.guide + '">' + esc(L.t("nav.guide")) + " →</a>" +
         waLink(L, null, "btn", esc(L.t("cta.wa"))) + "</div></div>\n" +
@@ -917,7 +917,7 @@
         '<div class="fact"><dt>' + esc(L.t("contact.hours")) + '</dt><dd class="num">' + HOURS + "</dd></div>" +
         "</dl>" + contactButtons(L) + "</div>\n" +
         "</div>\n</section>\n";
-      simple(L, "contact", cr, body, L.t("seo.contact.title"), L.t("seo.contact.desc"),
+      simple(L, "contact", cr, body, L.t("seo.contact.title"), L.t("seo.contact.desc", { hours: HOURS }),
         [{ "@type": "ContactPage", name: L.t("contact.h1"), url: abs(L.r.contact), about: { "@id": SITE + "/#store" } }]);
     }
 
@@ -942,7 +942,8 @@
         .replace(/\{\{models\}\}/g, table)
         .replace(/\{\{url:([a-z0-9:-]+)\}\}/g, function (m, k) {
           var p = k.split(":");
-          if (p[0] === "tip") return U.tip(L.lang, p[1]);
+          /* წაშლილ რჩევაზე ბმული რჩევების სიაზე მიდის */
+          if (p[0] === "tip") return TIPS.some(function (x) { return x.slug === p[1]; }) ? U.tip(L.lang, p[1]) : L.r.tips;
           if (p[0] === "model") { var w = WHEELS.filter(function (x) { return x.id === p[1]; })[0]; return w ? U.product(L.lang, w) : L.r.wheels; }
           return L.r[p[0]] || L.r.home;
         })

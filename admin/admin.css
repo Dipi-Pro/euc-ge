@@ -125,3 +125,20 @@ label.f > small { display: block; color: var(--ink-2); font-size: 0.78rem; margi
   .specrow { grid-template-columns: 1fr 1fr; }
   .node { grid-template-columns: 1fr 1fr; }
 }
+
+/* რჩევები: ტექსტის რედაქტორი (საიტის სტილის მსგავსი) */
+.tipno { display: grid !important; place-items: center; font-weight: 800; color: var(--accent); }
+.rte-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; position: sticky; top: 58px; z-index: 5; background: var(--card); padding: 6px 0; }
+.rte, .rte-src { min-height: 320px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 14px 18px; }
+.rte-src { font: 13px/1.5 ui-monospace, Consolas, monospace; width: 100%; }
+.rte:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.rte h2 { font-size: 1.25rem; margin: 1.2em 0 0.5em; }
+.rte h3 { font-size: 1.05rem; margin: 1em 0 0.4em; }
+.rte p, .rte ul, .rte ol { margin: 0 0 0.8em; line-height: 1.65; }
+.rte li { margin-bottom: 0.3em; }
+.rte a { text-decoration: underline; }
+.rte .note-box { border-left: 3px solid var(--accent); background: rgba(255, 90, 43, 0.08); padding: 10px 14px; border-radius: 8px; margin: 0 0 0.8em; }
+.rte .note-box--warn { border-left-color: #f5b301; background: rgba(245, 179, 1, 0.1); }
+.rte .hl-warn { color: #ffc46b; }
+.rte .fit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+.rte .fit__goal span, .rte .fit__m { display: block; color: var(--ink-2); font-size: 0.9em; }

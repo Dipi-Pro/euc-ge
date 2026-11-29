@@ -12,6 +12,7 @@
 
   var OWNER = "Dipi-Pro", REPO = "euc-ge", BRANCH = "main";
   var CAT_PATH = "data/catalog.js", PHOTO_DIR = "assets/wheels/";
+  var TIPS_DIR = "content/tips/", TIPS_TSV = TIPS_DIR + "articles.tsv";
   var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
   var TOKEN_KEY = "zipi-admin-token";
   var MOCK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]mock\b/.test(location.search);
@@ -95,7 +96,9 @@
     if (method === "GET" && path.indexOf("/git/commits/") === 0) return { tree: { sha: "mocktree" } };
     if (method === "GET" && path.indexOf("/git/trees/") === 0) return { tree: mockState.tree, truncated: false };
     if (method === "GET" && path.indexOf("/git/blobs/") === 0) {
-      var txt = await (await fetch("/__mock/catalog.js", { cache: "no-store" })).text();
+      /* ტესტის sha = "m:<ფაილის გზა>" */
+      var file = decodeURIComponent(path.slice("/git/blobs/".length)).replace(/^m:/, "");
+      var txt = await (await fetch("/__mock/" + file, { cache: "no-store" })).text();
       return { encoding: "base64", content: b64encodeText(txt) };
     }
     if (method === "GET" && path === "") return { full_name: OWNER + "/" + REPO };
@@ -124,11 +127,16 @@
     removed: {},       /* id -> true: წაშლილი პროდუქტის ფოტოები წაიშლება */
     changes: [],       /* რა შეიცვალა (commit-ის აღწერისთვის) */
     touched: {},       /* id -> true: სიაში მონიშვნისთვის */
+    tips: [],          /* [{ slug, ka: { title, desc }, en: { title, desc } }] (articles.tsv-ის რიგით) */
+    tipsSha: null, tipFiles: {}, /* content/tips/-ის ფაილები: გზა -> sha */
+    tipBodies: {},     /* slug -> { ka, en } (ჩატვირთული ტექსტი) */
+    tipDirty: {}, tipRemoved: {}, tipsChanged: false,
     tab: "wheels", view: null
   };
   function dirty() { return S.changes.length > 0; }
   function note(label, id) {
     if (S.changes.indexOf(label) < 0) S.changes.push(label);
+    if (!(id && String(id).indexOf("tip:") === 0)) S.catChanged = true;
     if (id) S.touched[id] = true;
     updateTop();
   }
@@ -171,10 +179,11 @@
     var ref = await api("GET", "/git/ref/heads/" + BRANCH);
     var commit = await api("GET", "/git/commits/" + ref.object.sha);
     var tree = await api("GET", "/git/trees/" + commit.tree.sha + "?recursive=1");
-    var catSha = null, photos = {};
+    var catSha = null, photos = {}, tipFiles = {};
     tree.tree.forEach(function (t) {
       if (t.type !== "blob") return;
       if (t.path === CAT_PATH) catSha = t.sha;
+      if (t.path.indexOf(TIPS_DIR) === 0) tipFiles[t.path] = t.sha;
       if (t.path.indexOf(PHOTO_DIR) === 0) {
         var rest = t.path.slice(PHOTO_DIR.length).split("/");
         if (rest.length === 2 && IMG_RE.test(rest[1])) (photos[rest[0]] = photos[rest[0]] || []).push({ name: rest[1], sha: t.sha });
@@ -187,9 +196,34 @@
     S.head = ref.object.sha; S.treeSha = commit.tree.sha; S.catSha = catSha;
     S.header = parsed.header; S.cat = parsed.cat; S.photos = photos;
     S.edits = {}; S.removed = {}; S.changes = []; S.touched = {};
+    S.tipFiles = tipFiles; S.tipsSha = tipFiles[TIPS_TSV] || null;
+    S.tips = S.tipsSha ? parseTips(b64decodeText((await api("GET", "/git/blobs/" + S.tipsSha)).content)) : [];
+    S.tipBodies = {}; S.tipDirty = {}; S.tipRemoved = {}; S.tipsChanged = false; S.catChanged = false;
     say("");
     updateTop();
   }
+  /* --- რჩევების ფაილები ----------------------------------------------------------
+     articles.tsv: თითო ხაზზე slug, სათაური ka, სათაური en, აღწერა ka, აღწერა en (ტაბით) */
+  function parseTips(text) {
+    return text.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
+      var c = l.split("\t");
+      return { slug: c[0], ka: { title: c[1] || "", desc: c[3] || "" }, en: { title: c[2] || "", desc: c[4] || "" } };
+    });
+  }
+  function tipsTsv() {
+    var f = function (s) { return String(s || "").replace(/[\t\r\n]+/g, " ").trim(); };
+    return S.tips.map(function (t) { return [t.slug, f(t.ka.title), f(t.en.title), f(t.ka.desc), f(t.en.desc)].join("\t"); }).join("\n") + "\n";
+  }
+  async function tipBody(slug) {
+    if (S.tipBodies[slug]) return S.tipBodies[slug];
+    var get = async function (lang) {
+      var sha = S.tipFiles[TIPS_DIR + slug + "." + lang + ".html"];
+      return sha ? b64decodeText((await api("GET", "/git/blobs/" + encodeURIComponent(sha))).content) : "";
+    };
+    S.tipBodies[slug] = { ka: await get("ka"), en: await get("en") };
+    return S.tipBodies[slug];
+  }
+
   /* იგივე რიგი, რაც საიტის აწყობაში: ჯერ რიცხვები (1, 2, 10), მერე დანარჩენი */
   function byNumber(a, b) {
     var na = parseFloat(a), nb = parseFloat(b);
@@ -335,11 +369,11 @@
     app.innerHTML = "";
     if (!S.cat) return;
     if (S.view) { app.appendChild(S.view()); window.scrollTo(0, 0); return; }
-    var tabs = [["wheels", "მონობორბლები"], ["extras", "სხვა პროდუქტები"], ["cats", "კატეგორიები"], ["brands", "ბრენდები"], ["meta", "პარამეტრები"]];
+    var tabs = [["wheels", "მონობორბლები"], ["extras", "სხვა პროდუქტები"], ["tips", "რჩევები"], ["cats", "კატეგორიები"], ["brands", "ბრენდები"], ["meta", "პარამეტრები"]];
     app.appendChild(el("nav", { class: "tabs", role: "tablist" }, tabs.map(function (t) {
       return el("button", { class: "tab", role: "tab", "aria-selected": String(S.tab === t[0]), text: t[1], onclick: function () { S.tab = t[0]; render(); } });
     })));
-    app.appendChild(({ wheels: wheelsList, extras: extrasList, cats: catsView, brands: brandsView, meta: metaView })[S.tab]());
+    app.appendChild(({ wheels: wheelsList, extras: extrasList, tips: tipsList, cats: catsView, brands: brandsView, meta: metaView })[S.tab]());
   }
   function open(viewFn) { S.view = viewFn; render(); }
   function back() { S.view = null; render(); }
@@ -624,6 +658,185 @@
       el("p", { class: "muted small", text: "\"შენახვა\" ცვლილებას აქ ინახავს. საიტზე გამოჩნდება, როცა ზემოთ \"გამოაქვეყნე\"-ს დააჭერ." }));
   }
 
+  /* --- რჩევები -------------------------------------------------------------------------- */
+  var SITE_TIPS = { ka: "/rchevebi/", en: "/en/tips/" };
+  function tipNote(label, slug) { S.tipsChanged = true; note(label, "tip:" + slug); }
+  function tipsList() {
+    var body = el("tbody");
+    S.tips.forEach(function (t, i) {
+      body.appendChild(el("tr", { class: S.touched["tip:" + t.slug] ? "changed" : "" },
+        el("td", { class: "thumb" }, el("div", { class: "noimg tipno", text: (i < 9 ? "0" : "") + (i + 1) })),
+        el("td", { class: "name" }, el("b", { text: t.ka.title }), el("small", { text: t.ka.desc })),
+        el("td", { class: "acts" },
+          el("button", { class: "icon-btn", title: "ზემოთ", text: "▲", disabled: i === 0, onclick: function () { move(i, i - 1); } }), " ",
+          el("button", { class: "icon-btn", title: "ქვემოთ", text: "▼", disabled: i === S.tips.length - 1, onclick: function () { move(i, i + 1); } }), " ",
+          el("button", { class: "btn btn--sm", text: "რედაქტირება", onclick: function () { openTip(t); } }))));
+    });
+    function move(a, b) { var x = S.tips[a]; S.tips[a] = S.tips[b]; S.tips[b] = x; tipNote("რჩევების რიგი", x.slug); render(); }
+    if (!S.tips.length) body.appendChild(el("tr", null, el("td", { colspan: "3", class: "muted", text: "რჩევები ჯერ არ არის." })));
+    return el("section", { class: "panel" },
+      el("div", { class: "bar" },
+        el("p", { class: "muted small grow", text: "პირველი სამი რჩევა მთავარ გვერდზეც ჩანს. ▲▼ ცვლის რიგს." }),
+        el("button", { class: "btn btn--main", text: "+ ახალი რჩევა", onclick: function () {
+          var t = { slug: "", ka: { title: "", desc: "" }, en: { title: "", desc: "" } };
+          open(function () { return tipForm(t, { ka: "", en: "" }, true); });
+        } })),
+      el("table", { class: "list" }, body));
+  }
+  async function openTip(t) {
+    say("იტვირთება…", "info");
+    try { var b = await tipBody(t.slug); say(""); open(function () { return tipForm(t, b, false); }); }
+    catch (e) { say("რჩევა ვერ ჩაიტვირთა: " + e.message, "bad"); }
+  }
+  function tipForm(orig, bodies, isNew) {
+    var t = clone(orig), err = el("p", { class: "err" });
+    var idTouched = !isNew;
+    var slugIn = el("input", { type: "text", value: t.slug, placeholder: "მაგ. winter-riding", oninput: function () { t.slug = this.value.trim(); idTouched = true; } });
+    var titleBox = el("div", { class: "grid2" },
+      field("სათაური (ქართ.)", textIn(t.ka, "title")),
+      field("სათაური (ინგლ.)", textIn(t.en, "title"), "ცარიელი = ინგლისურ გვერდზე ქართული ჩანს"));
+    titleBox.addEventListener("input", function () {
+      if (!idTouched && isNew) { t.slug = slug(t.en.title || t.ka.title); slugIn.value = t.slug; }
+    });
+    var edKa = richEditor(bodies.ka || ""), edEn = richEditor(bodies.en || "");
+    function save() {
+      t.slug = slug(t.slug);
+      ["ka", "en"].forEach(function (l) { t[l].title = (t[l].title || "").trim(); t[l].desc = (t[l].desc || "").trim(); });
+      var bka = edKa.html(), ben = edEn.html(), e = [];
+      if (!t.ka.title) e.push("ჩაწერე სათაური.");
+      if (!t.ka.desc) e.push("ჩაწერე მოკლე აღწერა (ჩანს ბარათზე და Google-ში).");
+      if (!bka.replace(/<[^>]*>/g, "").trim()) e.push("ჩაწერე რჩევის ტექსტი.");
+      if (!t.slug) e.push("ჩაწერე ბმულის id (ლათინური ასოები, ციფრები, \"-\").");
+      if (isNew && S.tips.some(function (x) { return x.slug === t.slug; })) e.push("ასეთი id უკვე არსებობს: " + t.slug);
+      if (e.length) { err.textContent = e.join(" "); return; }
+      if (isNew) { S.tips.push(t); delete S.tipRemoved[t.slug]; }
+      else S.tips[S.tips.indexOf(orig)] = t;
+      S.tipBodies[t.slug] = { ka: bka, en: ben };
+      S.tipDirty[t.slug] = true;
+      tipNote((isNew ? "დაემატა რჩევა " : "შეიცვალა რჩევა ") + t.ka.title, t.slug);
+      back();
+    }
+    function del() {
+      if (!confirm("წავშალო რჩევა \"" + orig.ka.title + "\"?")) return;
+      S.tips.splice(S.tips.indexOf(orig), 1);
+      S.tipRemoved[orig.slug] = true; delete S.tipDirty[orig.slug];
+      tipNote("წაიშალა რჩევა " + orig.ka.title, orig.slug);
+      back();
+    }
+    return el("div", null,
+      el("section", { class: "panel" },
+        el("h2", { text: isNew ? "ახალი რჩევა" : orig.ka.title }),
+        isNew ? null : el("p", { class: "small" }, el("a", { href: SITE_TIPS.ka + orig.slug + "/", target: "_blank", rel: "noopener", text: "საიტზე ნახვა ↗" })),
+        titleBox,
+        el("div", { class: "grid2" },
+          field("მოკლე აღწერა (ქართ.)", areaIn(t.ka, "desc", 2), "ჩანს რჩევის ბარათზე, სათაურის ქვეშ და Google-ის შედეგში"),
+          field("მოკლე აღწერა (ინგლ.)", areaIn(t.en, "desc", 2), "ცარიელი = ინგლისურ გვერდზე ქართული ჩანს")),
+        field("ბმულის id", isNew ? slugIn : el("input", { type: "text", value: t.slug, disabled: true }),
+          isNew ? "საიტზე: /rchevebi/<id>/. შემდეგ აღარ იცვლება." : "id აღარ იცვლება (საიტის ბმული).")),
+      el("section", { class: "panel" }, el("h2", { text: "ტექსტი (ქართული)" }), edKa.node),
+      el("section", { class: "panel" }, el("h2", { text: "ტექსტი (ინგლისური)" }),
+        el("p", { class: "muted small", text: "ცარიელი = ინგლისურ გვერდზე ქართული ტექსტი ჩანს." }), edEn.node),
+      err,
+      el("div", { class: "foot-acts" },
+        el("div", null,
+          el("button", { class: "btn btn--main", text: "შენახვა", onclick: save }), " ",
+          el("button", { class: "btn btn--ghost", text: "გაუქმება", onclick: back })),
+        isNew ? null : el("button", { class: "btn btn--bad", text: "წაშლა", onclick: del })),
+      el("p", { class: "muted small", text: "\"შენახვა\" ცვლილებას აქ ინახავს. საიტზე გამოჩნდება, როცა ზემოთ \"გამოაქვეყნე\"-ს დააჭერ." }));
+  }
+
+  /* ტექსტის რედაქტორი: სათაური, ქვესათაური, მუქი, სიები, ბმული, შენიშვნის ბლოკი.
+     "HTML" ღილაკით პირდაპირ კოდის რედაქტირებაც შეიძლება. */
+  function richEditor(html) {
+    var htmlMode = false;
+    var ed = el("div", { class: "rte", contenteditable: "true", spellcheck: "true" });
+    ed.innerHTML = html;
+    var src = el("textarea", { class: "rte-src", hidden: true, rows: 18 });
+    function cmd(c, v) { ed.focus(); try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {} document.execCommand(c, false, v == null ? null : v); }
+    function block() {
+      var s = window.getSelection(); if (!s.rangeCount) return null;
+      var n = s.getRangeAt(0).startContainer;
+      while (n && n !== ed && !(n.nodeType === 1 && /^(P|H2|H3|UL|OL|DIV)$/.test(n.tagName))) n = n.parentNode;
+      return n && n !== ed ? n : null;
+    }
+    function noteBox() {
+      var b = block(); if (!b) return;
+      var box = b.closest && b.closest(".note-box");
+      if (box && ed.contains(box)) { while (box.firstChild) box.parentNode.insertBefore(box.firstChild, box); box.remove(); return; }
+      if (b.tagName === "LI") b = b.parentNode;
+      var w = el("div", { class: "note-box" }); b.parentNode.insertBefore(w, b); w.appendChild(b);
+    }
+    function link() {
+      var u = prompt("ბმული: სრული მისამართი (https://...) ან საიტის გვერდი (მაგ. /monoborblebi/ ან /rchevebi/first-steps/)", "https://");
+      if (u && u !== "https://") cmd("createLink", u.trim());
+    }
+    var B = function (label, title, fn) {
+      return el("button", { type: "button", class: "btn btn--sm", title: title, text: label,
+        onmousedown: function (e) { e.preventDefault(); }, onclick: function () { if (!htmlMode) fn(); } });
+    };
+    var modeBtn = el("button", { type: "button", class: "btn btn--sm btn--ghost", text: "HTML", title: "კოდის ჩვენება / დამალვა", onclick: function () {
+      htmlMode = !htmlMode;
+      if (htmlMode) { src.value = cleanHtml(ed); } else { ed.innerHTML = src.value; }
+      src.hidden = !htmlMode; ed.hidden = htmlMode; modeBtn.textContent = htmlMode ? "ვიზუალური" : "HTML";
+    } });
+    var bar = el("div", { class: "rte-bar" },
+      B("სათაური", "დიდი სათაური", function () { cmd("formatBlock", "<h2>"); }),
+      B("ქვესათაური", "პატარა სათაური", function () { cmd("formatBlock", "<h3>"); }),
+      B("ტექსტი", "ჩვეულებრივი აბზაცი", function () { cmd("formatBlock", "<p>"); }),
+      B("B", "მუქი", function () { cmd("bold"); }),
+      B("• სია", "პუნქტებიანი სია", function () { cmd("insertUnorderedList"); }),
+      B("1. სია", "დანომრილი სია", function () { cmd("insertOrderedList"); }),
+      B("ბმული", "მონიშნული ტექსტი ბმულად", link),
+      B("ბმულის მოხსნა", "", function () { cmd("unlink"); }),
+      B("შენიშვნა", "აბზაცი ფერად ჩარჩოში (ან ჩარჩოს მოხსნა)", noteBox),
+      B("↶", "უკან დაბრუნება", function () { cmd("undo"); }),
+      modeBtn);
+    return {
+      node: el("div", { class: "rte-wrap" }, bar, ed, src),
+      html: function () {
+        if (htmlMode) { var t = el("div"); t.innerHTML = src.value; return cleanHtml(t); }
+        return cleanHtml(ed);
+      }
+    };
+  }
+  /* რედაქტორის HTML-ის გასუფთავება: მხოლოდ საიტის სტილის ტეგები, ზედმეტი ატრიბუტების გარეშე
+     (Word-იდან ან ვებგვერდიდან ჩასმული ტექსტიც სუფთად ინახება) */
+  var KEEP = { H2: 1, H3: 1, P: 1, UL: 1, OL: 1, LI: 1, STRONG: 1, EM: 1, A: 1, BR: 1, DIV: 1, SPAN: 1 };
+  var RENAME = { B: "STRONG", I: "EM", H1: "H2", H4: "H3", H5: "H3", H6: "H3" };
+  var BLOCK = /^(H2|H3|P|UL|OL|LI|DIV)$/;
+  function cleanHtml(root) {
+    function walk(src, dst) {
+      Array.prototype.forEach.call(src.childNodes, function (n) {
+        if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); return; }
+        if (n.nodeType !== 1) return;
+        var tag = RENAME[n.tagName] || n.tagName;
+        if (/^(SCRIPT|STYLE|META|LINK|TITLE|IFRAME|OBJECT)$/.test(tag)) return;
+        /* მხოლოდ საიტის კლასები (შენიშვნის ბლოკი, "fit" ცხრილი...); Word-ის და სხვ. კლასები იშლება */
+        var cls = (n.getAttribute("class") || "").split(/\s+/).filter(function (c) { return /^(note-box|hl-|fit|tbl$|lead$)/.test(c); }).join(" ");
+        /* უბრალო span მხოლოდ საიტის სტრუქტურულ ბლოკში რჩება (მაგ. .fit__goal span), სხვაგან ზედმეტია */
+        var spanOk = tag === "SPAN" && !cls && !n.getAttribute("style") && n.parentElement && n.parentElement.closest("div[class]") && root.contains(n.parentElement.closest("div[class]"));
+        if (!KEEP[tag] || (tag === "SPAN" && !cls && !spanOk) || (tag === "DIV" && !cls && n.querySelector("p,h2,h3,ul,ol,div"))) { walk(n, dst); return; }
+        if (tag === "DIV" && !cls) tag = "P"; /* რედაქტორის ხაზი -> აბზაცი */
+        var out = document.createElement(tag);
+        if (cls && /^(DIV|SPAN|STRONG|P|A)$/.test(tag)) out.setAttribute("class", cls);
+        if (tag === "A") {
+          /* ყველა ბმული, გარდა სახიფათოსი (javascript:, data: და მისთ.) */
+          var h = (n.getAttribute("href") || "").trim();
+          if (h && !/^[a-z][a-z0-9+.-]*:/i.test(h) || /^(https?:|mailto:|tel:)/i.test(h)) out.setAttribute("href", h);
+          if (/^https?:/i.test(h) && h.indexOf("zipi.ge") < 0) { out.setAttribute("target", "_blank"); out.setAttribute("rel", "noopener"); }
+        }
+        walk(n, out);
+        if (tag === "P" && !out.textContent.trim() && !out.querySelector("a")) return; /* ცარიელი ხაზი */
+        dst.appendChild(out);
+      });
+    }
+    var tmp = document.createElement("div");
+    walk(root, tmp);
+    /* ბლოკებს შორის ხაზის გადატანა, რომ ფაილი იკითხებოდეს */
+    return tmp.innerHTML.replace(/\s*(<\/(?:h2|h3|p|ul|ol|div)>)\s*/g, "$1\n").replace(/\s*(<(?:ul|ol)[^>]*>)\s*/g, "$1\n")
+      .replace(/\s*(<li>)/g, "\n  $1").replace(/(<\/li>)\s*/g, "$1").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+  }
+
   /* --- კატეგორიები -------------------------------------------------------------------- */
   function usedBy(path) {
     return S.cat.extras.filter(function (x) { return x.cat === path || String(x.cat).indexOf(path + "/") === 0; }).length;
@@ -744,15 +957,30 @@
       var head = ref.object.sha;
       var commit = await api("GET", "/git/commits/" + head);
       if (head !== S.head) {
-        /* GitHub-ზე სხვა ცვლილება მოხდა (მაგ. Claude-მა შეცვალა). თუ კატალოგს არ ეხება, ვაგრძელებთ. */
+        /* GitHub-ზე სხვა ცვლილება მოხდა (მაგ. Claude-მა შეცვალა). თუ ჩვენს ფაილებს არ ეხება, ვაგრძელებთ. */
         var t = await api("GET", "/git/trees/" + commit.tree.sha + "?recursive=1");
-        var cs = (t.tree.filter(function (x) { return x.path === CAT_PATH; })[0] || {}).sha;
-        if (cs !== S.catSha) throw new Error("კატალოგი ამასობაში სხვაგან შეიცვალა. დაიმახსოვრე შენი ცვლილებები, გადატვირთე გვერდი და ხელახლა შეიტანე.");
+        var shaOf = function (p) { return (t.tree.filter(function (x) { return x.path === p; })[0] || {}).sha || null; };
+        if ((S.catChanged && shaOf(CAT_PATH) !== S.catSha) || (S.tipsChanged && shaOf(TIPS_TSV) !== S.tipsSha))
+          throw new Error("საიტის ფაილები ამასობაში სხვაგან შეიცვალა. დაიმახსოვრე შენი ცვლილებები, გადატვირთე გვერდი და ხელახლა შეიტანე.");
       }
-      S.cat.meta.updated = today();
       var entries = {};
-      var catBlob = await api("POST", "/git/blobs", { content: serialize(), encoding: "utf-8" });
-      entries[CAT_PATH] = { path: CAT_PATH, mode: "100644", type: "blob", sha: catBlob.sha };
+      var put = function (p, sha) { entries[p] = { path: p, mode: "100644", type: "blob", sha: sha }; };
+      if (S.catChanged) {
+        S.cat.meta.updated = today();
+        put(CAT_PATH, (await api("POST", "/git/blobs", { content: serialize(), encoding: "utf-8" })).sha);
+      }
+      if (S.tipsChanged) {
+        put(TIPS_TSV, (await api("POST", "/git/blobs", { content: tipsTsv(), encoding: "utf-8" })).sha);
+        Object.keys(S.tipRemoved).forEach(function (sl) {
+          ["ka", "en"].forEach(function (l) { var p = TIPS_DIR + sl + "." + l + ".html"; if (S.tipFiles[p]) put(p, null); });
+        });
+        var dirtySlugs = Object.keys(S.tipDirty);
+        for (var d = 0; d < dirtySlugs.length; d++) {
+          var sl = dirtySlugs[d], b = S.tipBodies[sl];
+          put(TIPS_DIR + sl + ".ka.html", (await api("POST", "/git/blobs", { content: b.ka, encoding: "utf-8" })).sha);
+          put(TIPS_DIR + sl + ".en.html", (await api("POST", "/git/blobs", { content: b.en, encoding: "utf-8" })).sha);
+        }
+      }
       var drop = function (id) {
         (S.photos[id] || []).forEach(function (p) { var path = PHOTO_DIR + id + "/" + p.name; entries[path] = { path: path, mode: "100644", type: "blob", sha: null }; });
       };
@@ -778,7 +1006,7 @@
       var nc = await api("POST", "/git/commits", { message: msg, tree: tree.sha, parents: [head] });
       await api("PATCH", "/git/refs/heads/" + BRANCH, { sha: nc.sha });
       var touched = S.touched;
-      if (MOCK) { S.changes = []; updateTop(); say("ტესტი: გამოქვეყნება ჩაიწერა (window.__mockPublish).", "ok"); return; }
+      if (MOCK) { S.changes = []; S.catChanged = S.tipsChanged = false; updateTop(); say("ტესტი: გამოქვეყნება ჩაიწერა (window.__mockPublish). საიტი არ შეცვლილა.", "ok"); return; }
       await load();
       S.touched = touched;
       S.view = null;

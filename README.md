@@ -15,6 +15,7 @@ Node.js script with no dependencies.
 - **Prices:** quick price changes right in the list.
 - **Photos:** upload, reorder and choose the main photo.
 - **Content:** descriptions and specs in both languages.
+- **Tips (რჩევები):** edit, add, delete and reorder articles in a simple text editor (headings, bold, lists, links, a note box, or raw HTML). They are stored in `content/tips/`, and an empty English text falls back to Georgian.
 - **Site structure:** subcategories, brands, and the shop settings (WhatsApp number, warranty,
   hours, stock status).
 
