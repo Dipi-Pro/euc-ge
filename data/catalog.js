@@ -44,7 +44,7 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-11-28",
+    "updated": "2026-11-29",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
@@ -691,23 +691,21 @@ window.CATALOG = {
       "priceGel": 6000,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "24.5 კგ, მაგნიუმის ჩარჩო და 70 მმ ამორტიზაცია. Aero კატალოგში ყველაზე მსუბუქი მოდელია: მანქანის საბარგულშიც და ლიფტშიც თავისუფლად ეტევა.",
-        "en": "24.5 kg, a magnesium frame and 70 mm of suspension. The Aero is the lightest wheel here: it fits a car boot or a lift without a fight."
+        "ka": "24.5 კგ, მაგნიუმის ჩარჩო და 70 მმ ამორტიზაცია. Aero კატალოგში ამორტიზატორიანებს შორის ყველაზე მსუბუქი მოდელია.",
+        "en": "24.5 kg, a magnesium frame, and 70 mm of suspension travel. Aero is the lightest model in the suspension lineup."
       },
       "features": {
         "ka": [
-          "ჩარჩო ერთიანი მაგნიუმის შენადნობისგანაა ჩამოსხმული, პედლების სამაგრიც მასშია ჩაშენებული.",
-          "თუ ჰოლის სენსორი (ძრავის მდებარეობის სენსორი) მწყობრიდან გამოვიდა, მონობორბალი ბალანსს არ კარგავს და უსაფრთხოდ გაჩერების საშუალებას გაძლევს.",
-          "ჭკვიანი BMS (ბატარეის მართვის სისტემა) Bluetooth-ით: ბატარეის მდგომარეობა ტელეფონის აპლიკაციაში ჩანს.",
+          "ჩარჩო ერთიანი მაგნიუმის შენადნობისგანაა ჩამოსხმული.",
+          "ჭკვიანი ბატარეის მართვის სისტემის(BMS) მეშვეობით ბატარეის მდგომარეობა ტელეფონის აპლიკაციაში ჩანს.",
           "საბურავის შესაცვლელად გვერდითი პანელი რამდენიმე ჭანჭიკით იხსნება.",
-          "სადგამი, სატარებელი სახელური, ორნაწილიანი ფრთა და სამრეჟიმიანი განათება დღის სანათით."
+          "სადგამი, სატარებელი სახელური, ორნაწილიანი სატალახე და სამრეჟიმიანი განათება დღის Led სანათით."
         ],
         "en": [
-          "The frame is one magnesium alloy casting with the pedal mounts built in.",
-          "If a hall sensor (motor position sensor) fails, the wheel keeps balancing so you can stop safely.",
-          "Smart BMS (battery management system) with Bluetooth: battery health shows in the phone app.",
-          "The side panel comes off with a few screws for tyre changes.",
-          "Kickstand, trolley handle, two-piece mudguard and three-mode lights with a daytime running light."
+          "The frame is a single-piece casting of magnesium alloy.",
+          "A smart battery management system (BMS) shows the battery's condition in the phone app.",
+          "To change the tire, the side panel comes off with just a few bolts.",
+          "Kickstand, carry handle, two-piece mudguard, and three-mode lighting with an LED daytime running light."
         ]
       },
       "specs": {
@@ -715,7 +713,7 @@ window.CATALOG = {
         "peakW": 5000,
         "batteryWh": 1110,
         "voltage": 126,
-        "cells": "Samsung 50S 21700",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 50,
         "rangeKm": 60,
         "tire": "3.0-10",
@@ -738,25 +736,23 @@ window.CATALOG = {
       "priceGel": 6500,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "151V, 1300 Wh და 2200 W ძრავი (8000 W პიკზე) 12-ინჩიან საბურავზე. Aero-ს კომპაქტური ჩარჩო, უფრო დიდი ბორბლით და მაღალი ძაბვით.",
-        "en": "151V, 1300 Wh and a 2200 W motor (8000 W peak) on a 12-inch tyre. The Aero's compact frame with a bigger wheel and a higher voltage."
+        "ka": "151V, 1300 Wh და 2200 W ძრავი (8000 W პიკზე) 12-ინჩიან დისკზე. Aero-ს კომპაქტური ჩარჩო, უფრო დიდი ბორბლით და მაღალი ძაბვით.",
+        "en": "151V, 1300 Wh and a 2200 W motor (8000 W peak) on a 12-inch rim. The Aero's compact frame with a bigger wheel and a higher voltage."
       },
       "features": {
         "ka": [
           "მაგნიუმის კომპაქტური ჩარჩო 29 კგ წონით: ქალაქში მოქნილია და კიბეზე ატანაც არ გაგიჭირდება.",
-          "90 მმ ამორტიზაცია ორმხრივი ჰიდრავლიკური ჩაქრობით; შეკუმშვის და დაბრუნების სიხისტე რეგულირდება.",
-          "კომპლექტში ორი ზომის პედლის საფარია: დიდი და პატარა.",
-          "შეგიძლია აირჩიო უკამერო ჰიბრიდული ან ოფ-როუდის კბილიანი საბურავი.",
-          "RGB უკანა სანათი ყველა მხრიდან ჩანს; წინა ფარი სიკაშკაშეს თვითონ არეგულირებს.",
-          "სადგამი და დასაკეცი სატარებელი სახელური."
+          "90 მმ ამორტიზაცია; შეკუმშვის და დაბრუნების სიხისტე რეგულირდება.",
+          "კომპლექტში ორი ზომის პედლის საფარია: დიდი და საშუალო.",
+          "RGB უკანა სანათი ყველა მხრიდან ჩანს; წინა ფარი სიკაშკაშის რეგულირების 3 რეჟიმით",
+          "სადგამით და დასაკეცი სატარებელი სახელურით."
         ],
         "en": [
-          "A compact 29 kg magnesium frame: nimble in the city and easy to carry upstairs.",
-          "90 mm of suspension with two-way hydraulic damping; compression and rebound are adjustable.",
-          "Two pedal cover sizes in the box, large and small.",
-          "Choose a tubeless hybrid tyre or a knobby off-road one.",
-          "An RGB tail light visible from every side, and a headlight that sets its own brightness.",
-          "Kickstand and folding trolley handle."
+          "Compact magnesium frame at 29 kg: agile in the city and easy to carry up stairs.",
+          "90 mm of suspension travel with adjustable compression and rebound damping.",
+          "Comes with two sizes of pedal pads: large and medium.",
+          "RGB taillight visible from every angle; headlight with 3 brightness modes.",
+          "Kickstand and folding carry handle."
         ]
       },
       "specs": {
@@ -764,7 +760,7 @@ window.CATALOG = {
         "peakW": 8000,
         "batteryWh": 1300,
         "voltage": 151,
-        "cells": "Samsung 50S 21700",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 60,
         "rangeKm": 80,
         "tire": "3.0-12",
