@@ -44,7 +44,7 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-11-29",
+    "updated": "2026-11-30",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
@@ -741,14 +741,14 @@ window.CATALOG = {
       },
       "features": {
         "ka": [
-          "მაგნიუმის კომპაქტური ჩარჩო 29 კგ წონით: ქალაქში მოქნილია და კიბეზე ატანაც არ გაგიჭირდება.",
+          "მაგნიუმის კომპაქტური ჩარჩო 29 კგ წონით: ქალაქშიც მოქნილია და ხელში აწევაც არ გაგიჭირდება.",
           "90 მმ ამორტიზაცია; შეკუმშვის და დაბრუნების სიხისტე რეგულირდება.",
           "კომპლექტში ორი ზომის პედლის საფარია: დიდი და საშუალო.",
           "RGB უკანა სანათი ყველა მხრიდან ჩანს; წინა ფარი სიკაშკაშის რეგულირების 3 რეჟიმით",
           "სადგამით და დასაკეცი სატარებელი სახელურით."
         ],
         "en": [
-          "Compact magnesium frame at 29 kg: agile in the city and easy to carry up stairs.",
+          "Compact magnesium frame at 29 kg: It's nimble in the city, and it's easy to pick up and carry.",
           "90 mm of suspension travel with adjustable compression and rebound damping.",
           "Comes with two sizes of pedal pads: large and medium.",
           "RGB taillight visible from every angle; headlight with 3 brightness modes.",
@@ -772,7 +772,7 @@ window.CATALOG = {
         "fastA": 10,
         "fastH": "1.5",
         "maxLoadKg": 120,
-        "climbDeg": null,
+        "climbDeg": 35,
         "ip": "IPX6"
       }
     },
