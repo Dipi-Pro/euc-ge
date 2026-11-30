@@ -45,6 +45,10 @@
   var SHIELD = '<svg class="shield" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
     'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/></svg>';
+  var SHARE = '<svg class="share__i" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' +
+    '<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
   var ICON_PATHS = {
     wheel: '<circle cx="12" cy="14" r="6.5"/><circle cx="12" cy="14" r="2"/><path d="M8.5 7.5V4h7v3.5"/>',
     wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0-5.4 5.9L3.5 16l4.5 4.5 5.6-5.6a4.5 4.5 0 0 0 5.9-5.4l-2.8 2.8-3.2-.8-.8-3.2z"/>',
@@ -136,8 +140,16 @@
       brand: function (lang, b) { return ROUTES[lang].wheels + b.id + "/"; },
       product: function (lang, w) { return ROUTES[lang].wheels + w.id + "/"; },
       cat: function (lang, id) { return ROUTES[lang].cats[id] || (lang === "en" ? "/en/" : "/") + id + "/"; },
-      tip: function (lang, slug) { return ROUTES[lang].tips + slug + "/"; }
+      tip: function (lang, slug) { return ROUTES[lang].tips + slug + "/"; },
+      /* ნაწილის / აქსესუარის გვერდი: მისი განყოფილების ქვეშ, მაგ. /aksesuarebi/mirror-wrist/ */
+      extra: function (lang, x) { return U.cat(lang, String(x.cat || "").split("/")[0]) + x.id + "/"; }
     };
+    /* გაზიარების ღილაკი: ტელეფონზე სისტემის "Share" ფანჯარა, კომპიუტერზე ბმულის კოპირება (app.js) */
+    function shareBtn(L, path, title, cls, label) {
+      return '<button type="button" class="' + (cls || "share") + '" data-share="' + esc(path) + '" data-title="' + esc(title) +
+        '" data-copied="' + esc(L.t("share.copied")) + '" aria-label="' + esc(L.t("share.btn")) + '" title="' + esc(L.t("share.btn")) + '">' +
+        SHARE + (label ? "<span>" + esc(label) + "</span>" : "") + "</button>";
+    }
     var abs = function (p) { return SITE + p; };
 
     /* ===================================================================== */
@@ -287,6 +299,7 @@
               : "") +
           "</div>" +
           '<button class="pick" data-pick="' + w.id + '" aria-pressed="false">' + esc(L.t("cmp.add")) + "</button>" +
+          shareBtn(L, url, full, "share share--card") +
           '<div class="card__body">' +
             '<span class="card__brand">' + esc(b.name) + "</span>" +
             /* ბრენდი უკვე წერია ზემოთ; სათაურში სრული სახელი რჩება ძიებისთვის, ეკრანზე მხოლოდ მოდელი ჩანს */
@@ -312,15 +325,16 @@
       );
     }
 
-    /* პროდუქტის (მონობორბლის გარდა) ფოტოები ბარათზე: ისრები, swipe, დაჭერით
-       სრული ეკრანი. data-gal: [[ფოტო ბარათისთვის, ფოტო სრული ეკრანისთვის], ...] */
-    function extraPlate(L, x, name) {
+    /* პროდუქტის (მონობორბლის გარდა) ბარათი: ფოტოები ისრებით და swipe-ით,
+       ფოტოზე ან სახელზე დაჭერა პროდუქტის გვერდს ხსნის.
+       data-gal: [[ფოტო ბარათისთვის, ფოტო სრული ეკრანისთვის], ...] */
+    function extraPlate(L, x, name, url) {
       var list = x.images || [];
-      if (!list.length) return '<div class="card__plate"></div>';
+      if (!list.length) return '<a class="card__plate" href="' + url + '" tabindex="-1" aria-hidden="true"></a>';
       var gal = JSON.stringify(list.map(function (f) { return [img(f, 1000), img(f, 1600)]; }));
-      return '<div class="card__plate xgal" data-gal="' + esc(gal) + '">' +
-        '<button class="sheet__zoom" data-view-open aria-label="' + esc(L.t("viewer.open")) + '">' +
-          picture(list[0], name, "(max-width: 600px) 90vw, 300px", ' loading="lazy" decoding="async"') + "</button>" +
+      return '<div class="card__plate xgal xgal--link" data-gal="' + esc(gal) + '">' +
+        '<a class="xgal__link" href="' + url + '" tabindex="-1" aria-hidden="true">' +
+          picture(list[0], name, "(max-width: 600px) 90vw, 300px", ' loading="lazy" decoding="async"') + "</a>" +
         (list.length > 1
           ? '<button class="sheet__arrow sheet__arrow--prev" data-photo-step="-1" aria-label="' + esc(L.t("viewer.prev")) + '">‹</button>' +
             '<button class="sheet__arrow sheet__arrow--next" data-photo-step="1" aria-label="' + esc(L.t("viewer.next")) + '">›</button>' +
@@ -329,28 +343,22 @@
         "</div>";
     }
 
-    function extraCard(L, x) {
-      var name = L.loc(x.name);
+    function extraCard(L, x, h) {
+      var name = L.loc(x.name), url = U.extra(L.lang, x);
+      h = h || "h2";
       return (
         '<article class="card" data-cat="' + esc(x.cat || "") + '">' +
-          extraPlate(L, x, name) +
+          extraPlate(L, x, name, url) +
+          shareBtn(L, url, name, "share share--card") +
           '<div class="card__body">' +
-            '<h2 class="card__name">' + esc(name) + "</h2>" +
+            "<" + h + ' class="card__name"><a href="' + url + '">' + esc(name) + "</a></" + h + ">" +
             (x.blurb ? '<p class="sheet__blurb">' + esc(L.loc(x.blurb)) + "</p>" : "") +
-            /* აღწერის ფანჯარა: იხსნება ბარათზევე, ტექსტი HTML-შია (ძიებისთვისაც) */
-            (x.desc || (x.specs && x.specs.length)
-              ? '<details class="xinfo"><summary>' + esc(L.t("cat.more")) + "</summary>" +
-                  (x.desc ? "<p>" + esc(L.loc(x.desc)) + "</p>" : "") +
-                  (x.specs && x.specs.length
-                    ? '<table class="xinfo__specs"><tbody>' + x.specs.map(function (r) {
-                        return '<tr><th scope="row">' + esc(L.loc(r.k)) + "</th><td>" + esc(typeof r.v === "string" ? r.v : L.loc(r.v)) + "</td></tr>";
-                      }).join("") + "</tbody></table>"
-                    : "") +
-                "</details>"
-              : "") +
             '<div class="card__price">' +
               (x.priceGel != null ? '<div class="price">' + L.price(x.priceGel) + "</div>" : "") +
-              '<div class="card__acts">' + waLink(L, name, "btn btn--sm", esc(L.t("cta.waShort"))) + "</div>" +
+              '<div class="card__acts">' +
+                '<a class="btn btn--sm" href="' + url + '">' + esc(L.t("cta.details")) + "</a>" +
+                waLink(L, name, "btn btn--sm btn--soft", esc(L.t("cta.waShort"))) +
+              "</div>" +
             "</div>" +
           "</div>" +
         "</article>"
@@ -769,7 +777,8 @@
             (s.weightKg != null ? '<span class="spec">' + L.num(s.weightKg) + " " + esc(L.t("unit.kg")) + "</span>" : "") +
           "</div>" +
           '<div class="sheet__acts">' + waLink(L, full, "btn", esc(L.t("cta.wa"))) +
-            '<button class="btn btn--ghost" data-pick="' + w.id + '" aria-pressed="false">' + esc(L.t("cmp.add")) + "</button></div>" +
+            '<button class="btn btn--ghost" data-pick="' + w.id + '" aria-pressed="false">' + esc(L.t("cmp.add")) + "</button>" +
+            shareBtn(L, path, full, "btn btn--ghost share share--btn", L.t("share.btn")) + "</div>" +
           '<div class="guar"><span class="guar__icon">' + SHIELD + "</span><div>" +
             '<strong class="guar__t">' + esc(L.t("warranty.title", { n: META.warrantyMonths })) + "</strong>" +
             '<p class="guar__p">' + esc(L.t("warranty.body")) + "</p></div></div>" +
@@ -819,6 +828,106 @@
       );
     }
 
+    /* --- ნაწილის / აქსესუარის გვერდი ----------------------------------------- */
+    /* განყოფილებების ჯაჭვი x.cat-ის მიხედვით: [მთავარი, ქვე, ქვე-ქვე...] */
+    function catTrail(x) {
+      var out = [], nodes = TREE;
+      String(x.cat || "").split("/").forEach(function (id) {
+        var n = (nodes || []).filter(function (c) { return c.id === id; })[0];
+        if (n) { out.push(n); nodes = n.children; } else nodes = null;
+      });
+      return out;
+    }
+    function extraLd(L, x, path) {
+      var url = abs(path), name = L.loc(x.name), trail = catTrail(x);
+      var o = {
+        "@type": "Product", "@id": url + "#product", name: name, sku: x.id,
+        description: L.loc(x.desc) || L.loc(x.blurb) || name,
+        category: trail.map(function (n) { return L.loc(n.name); }).join(" > "),
+        image: (x.images || []).slice(0, 6).map(function (f, i) { return abs(i ? img(f, 1000) : img(f, "og")); })
+      };
+      if (x.specs && x.specs.length) o.additionalProperty = x.specs.map(function (r) {
+        return { "@type": "PropertyValue", name: L.loc(r.k), value: typeof r.v === "string" ? r.v : L.loc(r.v) };
+      });
+      if (x.priceGel != null) o.offers = {
+        "@type": "Offer", url: url, price: String(x.priceGel), priceCurrency: "GEL", priceValidUntil: nextYearDate(),
+        itemCondition: "https://schema.org/NewCondition", seller: { "@id": SITE + "/#store" },
+        areaServed: { "@type": "Country", name: "Georgia" }
+      };
+      if (o.offers && META.availability) o.offers.availability = "https://schema.org/" + META.availability;
+      return o;
+    }
+    function extraPage(L, x) {
+      var name = L.loc(x.name), path = U.extra(L.lang, x), alt = U.extra(L.other, x);
+      var trail = catTrail(x), top = trail[0];
+      var list = x.images || [];
+      var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.catalog"), L.r.wheels]];
+      trail.forEach(function (n, i) {
+        var href = U.cat(L.lang, top.id) + (i ? "#" + trail.slice(0, i + 1).map(function (t) { return t.id; }).join("/") : "");
+        cr.push([L.loc(n.name), href]);
+      });
+      cr.push([name]);
+      var sub = trail[trail.length - 1];
+      var thumbs = list.map(function (f, i) {
+        return '<button data-thumb="' + i + '" data-src="' + img(f, 1000) + '" data-full="' + img(f, 1600) + '" aria-current="' + (i === 0) +
+          '" aria-label="' + esc(L.t("sheet.photo", { n: i + 1 })) + '"><img src="' + img(f, 480) + '" alt="" loading="lazy" decoding="async"></button>';
+      }).join("");
+      var specs = (x.specs || []).map(function (r) {
+        return '<tr><th scope="row">' + esc(L.loc(r.k)) + "</th><td>" + esc(typeof r.v === "string" ? r.v : L.loc(r.v)) + "</td></tr>";
+      }).join("");
+      /* იმავე ქვეკატეგორიის სხვა პროდუქტები, მერე იმავე განყოფილებისა */
+      var others = EXTRAS.filter(function (o) { return o.id !== x.id && o.cat === x.cat; })
+        .concat(EXTRAS.filter(function (o) { return o.id !== x.id && o.cat !== x.cat && String(o.cat).split("/")[0] === top.id; }))
+        .slice(0, 4);
+      var price = x.priceGel != null ? L.price(x.priceGel) : "";
+      var body =
+        '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
+        '<article class="product">\n<div class="sheet">\n' +
+        '<div class="sheet__media">' +
+          (list.length
+            ? '<div class="sheet__big"><button class="sheet__zoom" data-view-open aria-label="' + esc(L.t("viewer.open")) + '">' +
+                picture(list[0], name, "(max-width: 820px) 92vw, 620px", ' id="pBig" fetchpriority="high"') + "</button>" +
+                '<button class="sheet__full" data-view-open aria-hidden="true" tabindex="-1">⤢</button>' +
+                (list.length > 1
+                  ? '<button class="sheet__arrow sheet__arrow--prev" data-photo-step="-1" aria-label="' + esc(L.t("viewer.prev")) + '">‹</button>' +
+                    '<button class="sheet__arrow sheet__arrow--next" data-photo-step="1" aria-label="' + esc(L.t("viewer.next")) + '">›</button>'
+                  : "") +
+              "</div>" +
+              (list.length > 1 ? '<div class="sheet__thumbs">' + thumbs + "</div>" : "")
+            : '<div class="sheet__big"></div>') +
+        "</div>\n" +
+        '<div class="sheet__info">' +
+          '<a class="card__brand" href="' + cr[cr.length - 2][1] + '">' + esc(L.loc(sub.name)) + "</a>" +
+          '<h1 class="sheet__name">' + esc(name) + "</h1>" +
+          '<div class="card__tags"><span class="stock stock--ask">' + esc(L.t("stock.ask")) + "</span></div>" +
+          (price ? '<div class="price product__price">' + price + "</div>" : '<p class="product__kind">' + esc(L.t("extra.askPrice")) + "</p>") +
+          (x.blurb ? '<p class="sheet__blurb">' + esc(L.loc(x.blurb)) + "</p>" : "") +
+          '<div class="sheet__acts">' + waLink(L, name, "btn", esc(L.t("cta.wa"))) +
+            shareBtn(L, path, name, "btn btn--ghost share share--btn", L.t("share.btn")) + "</div>" +
+          (x.desc ? '<h2 class="sheet__h">' + esc(L.t("sheet.about")) + "</h2>" + '<p class="sheet__blurb">' + esc(L.loc(x.desc)) + "</p>" : "") +
+          (specs ? '<h2 class="sheet__h">' + esc(L.t("sheet.specs")) + "</h2>" + '<table class="table"><tbody>' + specs + "</tbody></table>" : "") +
+        "</div>\n</div>\n</article>\n" +
+        (others.length ? '<section class="others"><h2>' + esc(L.t("extra.others")) + "</h2>" +
+          '<div class="grid">' + others.map(function (o) { return extraCard(L, o, "h3"); }).join("") + "</div></section>\n" : "") +
+        "</div>\n</section>\n";
+      page(L, {
+        path: path, alt: alt, cur: "catalog",
+        title: name + (price ? " — " + price : "") + " | " + L.loc(top.name) + " | ZIPI.GE",
+        desc: L.t("seo.extra.desc", { x: name, c: L.loc(sub.name), p: price || L.t("extra.askPrice") }) +
+          (x.blurb ? " " + L.loc(x.blurb) : ""),
+        body: body, viewer: !!list.length, ogType: "product", og: list.length ? img(list[0], "og") : null,
+        preload: list.length ? { href: img(list[0], 1000), srcset: srcset(list[0]), sizes: "(max-width: 820px) 92vw, 620px" } : null,
+        headExtra: x.priceGel != null
+          ? '<meta property="product:price:amount" content="' + x.priceGel + '">\n<meta property="product:price:currency" content="GEL">\n' : "",
+        ld: [extraLd(L, x, path), crumbsLd(cr)]
+      });
+      var p = {}; p[L.lang] = path; p[L.other] = alt;
+      if (L.lang === "ka") addSitemap("extra:" + x.id, p, {
+        lastmod: META.updated,
+        images: list.map(function (f) { return abs(img(f, 1000)); })
+      });
+    }
+
     /* --- ნაწილები, აქსესუარები, დამცავები, 3D ბეჭდვა ---------------------- */
     function categoryPage(L, n) {
       var path = U.cat(L.lang, n.id), alt = U.cat(L.other, n.id);
@@ -849,9 +958,8 @@
         "</div>\n</section>\n";
       page(L, {
         path: path, alt: alt, cur: "catalog", noindex: !items.length,
-        viewer: items.some(function (x) { return x.images && x.images.length; }),
         title: L.t("seo.cat.title", { x: name }), desc: L.t("seo.cat.desc", { x: name }),
-        body: body, ld: [crumbsLd(cr)]
+        body: body, ld: [crumbsLd(cr)].concat(items.length ? [{ "@type": "ItemList", itemListElement: items.map(function (x, i) { return { "@type": "ListItem", position: i + 1, url: abs(U.extra(L.lang, x)), name: L.loc(x.name) }; }) }] : [])
       });
       var p = {}; p[L.lang] = path; p[L.other] = alt;
       if (L.lang === "ka" && items.length) addSitemap("cat:" + n.id, p, { lastmod: META.updated });
@@ -1083,6 +1191,7 @@
       BRANDS.forEach(function (b) { if (WHEELS.some(function (w) { return w.brand === b.id; })) catalogPage(L, b); });
       WHEELS.forEach(function (w) { productPage(L, w); });
       TREE.forEach(function (n) { categoryPage(L, n); });
+      EXTRAS.forEach(function (x) { if (catTrail(x).length) extraPage(L, x); });
       servicePage(L);
       aboutPage(L);
       contactPage(L);

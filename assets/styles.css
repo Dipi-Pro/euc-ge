@@ -927,3 +927,20 @@ a.tile { color: inherit; }
 .xinfo__specs { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
 .xinfo__specs th, .xinfo__specs td { padding: 6px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
 .xinfo__specs th { font-weight: 600; color: var(--ink-2, var(--ink)); width: 45%; }
+/* გაზიარების ღილაკი: ბარათზე ფოტოს ზედა მარცხენა კუთხეში, პროდუქტის გვერდზე ჩვეულებრივი ღილაკი */
+.share { cursor: pointer; }
+.share__i { width: 1.05em; height: 1.05em; flex: none; }
+.share--card {
+  position: absolute; top: 24px; left: 24px; z-index: 2; width: 34px; height: 34px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; border: 1px solid transparent;
+  background: rgba(12, 13, 16, 0.78); color: #f3f5f8; font-size: 1rem; backdrop-filter: blur(6px);
+  transition: background 0.15s, transform 0.15s;
+}
+.share--card:hover { background: var(--accent); color: #fff; transform: scale(1.06); }
+.share--btn { display: inline-flex; align-items: center; gap: 0.45em; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--ground); font-weight: 700; font-size: 0.9rem;
+  box-shadow: var(--shadow); transition: opacity 0.2s, transform 0.2s;
+}
+.toast--on { opacity: 1; transform: translate(-50%, 0); }

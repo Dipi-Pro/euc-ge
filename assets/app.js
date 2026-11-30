@@ -331,6 +331,36 @@
     stage.addEventListener("pointercancel", function () { x0 = null; });
   }
 
+  /* --- გაზიარება: ტელეფონზე სისტემის "Share" ფანჯარა (WhatsApp, Messenger...),
+     კომპიუტერზე ბმული კოპირდება და ჩნდება შეტყობინება "ბმული დაკოპირდა" --------- */
+  function toast(msg) {
+    var t = $(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add("toast--on");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.classList.remove("toast--on"); }, 2200);
+  }
+  function share(btn) {
+    var url = location.origin + btn.dataset.share, title = btn.dataset.title || document.title;
+    var copied = function () { toast(btn.dataset.copied || "OK"); };
+    var copy = function () {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(copied, fallback);
+      else fallback();
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (ok) copied(); else window.prompt(title, url);
+    };
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ title: title, url: url }).catch(function (err) { if (err && err.name !== "AbortError") copy(); });
+    } else copy();
+  }
+
   /* --- მოვლენები: ერთი listener მთელ დოკუმენტზე -------------------------- */
   document.addEventListener("click", function (e) {
     var hit = function (sel) { return e.target.closest(sel); };
@@ -345,6 +375,7 @@
     if ((el = hit("[data-view-open]"))) { openView(galOf(el)); return; }
     if ((el = hit("[data-view-step]"))) { if (G) showPhoto(G, G.idx + Number(el.dataset.viewStep)); return; }
     if ((el = hit("[data-photo-step]"))) { var pg = galOf(el); if (pg) showPhoto(pg, pg.idx + Number(el.dataset.photoStep)); return; }
+    if ((el = hit("[data-share]"))) { e.preventDefault(); share(el); return; }
     if ((el = hit("[data-close]"))) { el.closest("dialog").close(); return; }
     if ((el = hit("[data-nav-toggle]"))) {
       el.setAttribute("aria-expanded", String(el.closest(".nav__drop").classList.toggle("nav__drop--open")));

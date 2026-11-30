@@ -13,6 +13,8 @@
   var OWNER = "Dipi-Pro", REPO = "euc-ge", BRANCH = "main";
   var CAT_PATH = "data/catalog.js", PHOTO_DIR = "assets/wheels/";
   var TIPS_DIR = "content/tips/", TIPS_TSV = TIPS_DIR + "articles.tsv";
+  /* განყოფილებების ბმულები საიტზე (tools/build/site.js-ის ROUTES.ka.cats) */
+  var CAT_ROUTES = { parts: "/natsilebi/", accessories: "/aksesuarebi/", protection: "/damtsavebi/", print3d: "/3d-bechdva/" };
   var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
   var TOKEN_KEY = "zipi-admin-token";
   var MOCK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]mock\b/.test(location.search);
@@ -523,6 +525,7 @@
     return el("div", null,
       el("section", { class: "panel" },
         el("h2", { text: isNew ? "ახალი მონობორბალი" : brandName(orig.brand) + " " + orig.model }),
+        isNew ? null : el("p", { class: "small" }, el("a", { href: "/monoborblebi/" + orig.id + "/", target: "_blank", rel: "noopener", text: "საიტზე ნახვა ↗" })),
         el("div", { class: "grid3" },
           field("ბრენდი", brandSel),
           field("მოდელი", modelIn),
@@ -633,11 +636,12 @@
     return el("div", null,
       el("section", { class: "panel" },
         el("h2", { text: isNew ? "ახალი პროდუქტი" : loc(orig.name) }),
+        isNew ? null : el("p", { class: "small" }, el("a", { href: (CAT_ROUTES[String(orig.cat).split("/")[0]] || "/") + orig.id + "/", target: "_blank", rel: "noopener", text: "საიტზე ნახვა ↗" })),
         el("div", { class: "grid3" },
           field("განყოფილება", selIn(x, "cat", catPaths())),
           field("ფასი, ₾", numIn(x, "priceGel", "WhatsApp"), "ცარიელი = ფასის ნაცვლად WhatsApp"),
           field("id", isNew ? idIn : el("input", { type: "text", value: x.id, disabled: true }),
-            isNew ? "ლათინური ასოები, ციფრები, \"-\". ფოტოების საქაღალდის სახელი. შემდეგ აღარ იცვლება." : "id აღარ იცვლება.")),
+            isNew ? "ლათინური ასოები, ციფრები, \"-\". პროდუქტის ბმულის ნაწილი და ფოტოების საქაღალდის სახელი. შემდეგ აღარ იცვლება." : "id აღარ იცვლება (საიტის ბმული).")),
         nameBox),
       el("section", { class: "panel" },
         el("h2", { text: "ფოტოები" }),

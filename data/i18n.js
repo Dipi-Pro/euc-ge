@@ -55,6 +55,11 @@ window.I18N = {
     "cat.wheels": "მონობორბლები",
     "cat.soon": "ამ განყოფილებაში პროდუქცია მალე დაემატება. რაც გაინტერესებს, მოგვწერე WhatsApp-ზე.",
     "cat.more": "აღწერა და მახასიათებლები",
+    "share.btn": "გაზიარება",
+    "share.copied": "ბმული დაკოპირდა",
+    "extra.askPrice": "ფასი: მოგვწერე WhatsApp-ზე",
+    "extra.others": "მსგავსი პროდუქტები",
+    "seo.extra.desc": "{x} ({c}): {p}. ელექტრო მონობორბლის ნაწილები და აქსესუარები ZIPI.GE-ზე, თბილისში.",
     "cat.sort": "სორტირება",
     "cat.empty": "ამ ფილტრით მოდელი ვერ მოიძებნა.",
 
@@ -274,6 +279,11 @@ window.I18N = {
     "cat.wheels": "Unicycles",
     "cat.soon": "Products for this section are coming soon. Message us on WhatsApp about anything you need.",
     "cat.more": "Description and specs",
+    "share.btn": "Share",
+    "share.copied": "Link copied",
+    "extra.askPrice": "Price: message us on WhatsApp",
+    "extra.others": "Similar products",
+    "seo.extra.desc": "{x} ({c}): {p}. Electric unicycle parts and accessories at ZIPI.GE in Tbilisi.",
     "cat.sort": "Sort by",
     "cat.empty": "Nothing matches this filter.",
 
