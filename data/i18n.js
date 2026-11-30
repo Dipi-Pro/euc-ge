@@ -87,7 +87,6 @@ window.I18N = {
     "spec.cells": "ბატარეა",
     "spec.speed": "მაქს. სიჩქარე",
     "spec.range": "გარბენი ერთი დატენვით",
-    "sheet.rangeNote": "მაქსიმალური გარბენი ({n} კმ) მიიღწევა მხოლოდ იდეალურ პირობებში. რეალური გარბენი დამოკიდებულია სხვადასხვა ფაქტორზე: ჰაერის ტემპერატურაზე (სიცივეში ბატარეა ნაკლებ ენერგიას იძლევა), რაიდერის წონაზე, რელიეფზე და აღმართებზე, სიჩქარეზე და მართვის სტილზე (ხშირი აჩქარება და დამუხრუჭება), ქარზე, საბურავის წნევაზე და ბატარეის ასაკზე.",
     "spec.tire": "საბურავი",
     "spec.susp": "ამორტიზაციის სვლა",
     "spec.suspType": "ამორტიზაციის ტიპი",
@@ -111,7 +110,7 @@ window.I18N = {
     "unit.mm": "მმ",
     "unit.h": "სთ",
 
-    "sheet.note": "მახასიათებლები მწარმოებლის მონაცემებია. გარბენი დამოკიდებულია წონაზე, სიჩქარეზე და ამინდზე. ფასს და მარაგს WhatsApp-ზე დაგიდასტურებთ.",
+    "sheet.note": "მახასიათებლები მწარმოებლის მონაცემებია. უსაფრთხო მაქსიმალური სიჩქარე არის მწარმოებლის მონაცემს მინუს 10-15%. რეალური გარბენი დამოკიდებულია რაიდერის წონაზე, სიჩქარეზე, ამინდზე და რელიეფზე. მარაგს WhatsApp-ზე დაგიდასტურებთ.",
     "sheet.photo": "ფოტო {n}",
 
     /* შედარება */
@@ -311,7 +310,6 @@ window.I18N = {
     "spec.cells": "Battery",
     "spec.speed": "Top speed",
     "spec.range": "Range per charge",
-    "sheet.rangeNote": "The maximum range ({n} km) is reached only in ideal conditions. Real-world range depends on many factors: air temperature (a cold battery gives less energy), rider weight, terrain and hills, speed and riding style (frequent acceleration and braking), wind, tyre pressure and battery age.",
     "spec.tire": "Tyre",
     "spec.susp": "Suspension travel",
     "spec.suspType": "Suspension type",
@@ -335,7 +333,7 @@ window.I18N = {
     "unit.mm": "mm",
     "unit.h": "h",
 
-    "sheet.note": "Specs are the manufacturer's figures. Range depends on rider weight, speed and weather. We confirm price and stock on WhatsApp.",
+    "sheet.note": "Specs are the manufacturer's figures. The safe top speed is the manufacturer's figure minus 10-15%. Real-world range depends on rider weight, speed, weather and terrain. We confirm stock on WhatsApp.",
     "sheet.photo": "Photo {n}",
 
     "cmp.add": "+ Compare",
