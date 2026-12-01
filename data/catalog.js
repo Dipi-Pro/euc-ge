@@ -44,7 +44,7 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-11-30",
+    "updated": "2026-12-01",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
@@ -783,23 +783,19 @@ window.CATALOG = {
       "priceGel": 8000,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "2500 W, 2200 Wh და 20-ინჩიანი ბორბალი 33 კილოგრამად. Xeno Nosfet-ის მსუბუქი სერიის ყველაზე დიდი მოდელია: გრძელ მარშრუტზე სტაბილურია, ხელში კი ისევ მართვადი.",
+        "ka": "2500 W, 2200 Wh და 20-ინჩიანი ბორბალი 33 კილოგრამში. Xeno Nosfet-ის მსუბუქი სერიის ყველაზე დიდი მოდელია: გრძელ მარშრუტზე სტაბილურია, ხელში ასაწევად კი არც ისე მძიმე.",
         "en": "2500 W, 2200 Wh and a 20-inch wheel at 33 kg. The Xeno is the biggest of Nosfet's light series: steady on long routes, still manageable by hand."
       },
       "features": {
         "ka": [
           "ქარხნულ ტესტში 80 კგ წონის რაიდერმა საშუალოდ 36 კმ/სთ სიჩქარით ერთი დატენვით 103 კმ გაიარა.",
           "90 მმ ჰიდრავლიკური ამორტიზაცია რეგულირებადი შეკუმშვით და დაბრუნებით.",
-          "სამი უკამერო საბურავის არჩევანი: ჰიბრიდული, კბილიანი და ქუჩის.",
-          "სატარებელი სახელური ყველაზე მაღალ მდგომარეობაში იკეტება, რაც დაჯდომით სიარულს ამარტივებს.",
-          "პროგრამის განახლება ინტერნეტით, Nosfet-ის აპლიკაციიდან. BMS იცავს მოკლე ჩართვისგან, გადატენვისგან და გადახურებისგან."
+          "სატარებელი სახელური მაქსიმალურად გაშლილ პოზიციაში იკეტება, რაც ხელით გაგორებას ამარტივებს."
         ],
         "en": [
           "In the factory test an 80 kg rider covered 103 km on one charge at a 36 km/h average.",
           "90 mm of hydraulic suspension with adjustable compression and rebound.",
-          "Three tubeless tyre options: hybrid, knobby and street.",
-          "The trolley handle locks at its highest position, which makes seated riding easier.",
-          "Over-the-air firmware updates from the Nosfet app. The BMS protects against short circuit, overcharge and overheating."
+          "The trolley handle locks in its fully extended position, making it easier to roll by hand."
         ]
       },
       "specs": {
@@ -807,19 +803,19 @@ window.CATALOG = {
         "peakW": 10000,
         "batteryWh": 2200,
         "voltage": 126,
-        "cells": "Samsung 50S 21700",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 75,
         "rangeKm": 110,
-        "tire": "80/90-14",
+        "tire": "80/90-R14",
         "suspensionMm": 90,
         "suspType": "hydraulic",
         "weightKg": 33,
         "chargerA": 5,
-        "chargeH": "5",
-        "fastA": 5,
-        "fastH": "5",
+        "chargeH": "4-5",
+        "fastA": 10,
+        "fastH": "2-2.5",
         "maxLoadKg": 120,
-        "climbDeg": null,
+        "climbDeg": 40,
         "ip": "IPX6"
       }
     },
