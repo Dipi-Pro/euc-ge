@@ -266,7 +266,7 @@ window.CATALOG = {
       "id": "pads-universal-2",
       "cat": "accessories/pads",
       "name": {
-        "ka": "2 ნაწილიანი უნივერსალი",
+        "ka": "2 ნაწილიანი უნივერსალი პადები",
         "en": "2-piece universal pads"
       },
       "priceGel": 150
@@ -275,7 +275,7 @@ window.CATALOG = {
       "id": "pads-universal-3",
       "cat": "accessories/pads",
       "name": {
-        "ka": "3 ნაწილიანი უნივერსალი",
+        "ka": "3 ნაწილიანი უნივერსალი პადები",
         "en": "3-piece universal pads"
       },
       "priceGel": 250
@@ -284,8 +284,8 @@ window.CATALOG = {
       "id": "pads-nosfet-aeon",
       "cat": "accessories/pads",
       "name": {
-        "ka": "NOSFET Aeon-სთვის",
-        "en": "For NOSFET Aeon"
+        "ka": "პადები NOSFET Aeon-სთვის",
+        "en": "Pads For NOSFET Aeon"
       },
       "priceGel": 250
     },
@@ -293,8 +293,8 @@ window.CATALOG = {
       "id": "pads-nosfet-xeno",
       "cat": "accessories/pads",
       "name": {
-        "ka": "NOSFET Xeno-სთვის",
-        "en": "For NOSFET Xeno"
+        "ka": "პადები NOSFET Xeno-სთვის",
+        "en": "Pads For NOSFET Xeno"
       },
       "priceGel": 260
     },
@@ -302,7 +302,7 @@ window.CATALOG = {
       "id": "pads-leaperkim-all",
       "cat": "accessories/pads",
       "name": {
-        "ka": "უნივერსალი LEAPERKIM-სთვის",
+        "ka": "უნივერსალი პადები LEAPERKIM-სთვის",
         "en": "Universal pads for LEAPERKIM"
       },
       "priceGel": 250
@@ -311,8 +311,8 @@ window.CATALOG = {
       "id": "seat-lynx-s",
       "cat": "accessories/seats",
       "name": {
-        "ka": "Lynx-S-სთვის",
-        "en": "For Lynx-S"
+        "ka": "დასაჯდომი Lynx-S-სთვის",
+        "en": "Sear For Lynx-S"
       },
       "priceGel": 240
     },
@@ -320,8 +320,8 @@ window.CATALOG = {
       "id": "seat-nosfet-aeon-aero",
       "cat": "accessories/seats",
       "name": {
-        "ka": "Aeon და Aero-სთვის",
-        "en": "For Aeon and Aero"
+        "ka": "დასაჯდომი Aeon და Aero-სთვის",
+        "en": "Seat For Aeon and Aero"
       },
       "priceGel": 220
     },
@@ -329,8 +329,8 @@ window.CATALOG = {
       "id": "seat-sherman-p",
       "cat": "accessories/seats",
       "name": {
-        "ka": "Sherman-P-სთვის",
-        "en": "For Sherman-P"
+        "ka": "დასაჯდომი Sherman-P-სთვის",
+        "en": "Seat For Sherman-P"
       },
       "priceGel": 240
     },
@@ -338,8 +338,8 @@ window.CATALOG = {
       "id": "seat-nosfet-xeno",
       "cat": "accessories/seats",
       "name": {
-        "ka": "Xeno-სთვის",
-        "en": "For Xeno"
+        "ka": "დასაჯდომი Xeno-სთვის",
+        "en": "Seat For Xeno"
       },
       "priceGel": 200
     },
@@ -348,8 +348,8 @@ window.CATALOG = {
       "cat": "accessories/alarms",
       "priceGel": 200,
       "name": {
-        "ka": "Pidzoom FH60",
-        "en": "Pidzoom FH60"
+        "ka": "სიგნალი Pidzoom FH60",
+        "en": "Horn Pidzoom FH60"
       },
       "blurb": {
         "ka": "120 dB უსადენო საყვირი თითის პულტით და მოძრაობის სიგნალიზაციით.",
@@ -421,8 +421,8 @@ window.CATALOG = {
       "cat": "accessories/alarms",
       "priceGel": 100,
       "name": {
-        "ka": "Pidzoom FH30",
-        "en": "Pidzoom FH30"
+        "ka": "სიგნალი Pidzoom FH30",
+        "en": "Horn Pidzoom FH30"
       },
       "blurb": {
         "ka": "115 dB კომპაქტური საყვირი თითის პულტით, სიგნალიზაციით და Type-C დატენვით.",
@@ -531,8 +531,8 @@ window.CATALOG = {
       "cat": "accessories/mirrors",
       "priceGel": 130,
       "name": {
-        "ka": "Pidzoom ჩაფხუტის სარკე",
-        "en": "Pidzoom helmet mirror"
+        "ka": "ჩაფხუტის სარკე Pidzoom",
+        "en": "Helmet Mirror Pidzoom"
       },
       "blurb": {
         "ka": "ჩაფხუტზე სამაგრი უკანა ხედის სარკე: ამოზნექილი და ბრტყელი სარკე, სამი სიგრძის ღერო.",
