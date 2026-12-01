@@ -662,12 +662,12 @@ window.CATALOG = {
       "id": "leaperkim",
       "name": "LEAPERKIM",
       "tagline": {
-        "ka": "Veteran სერია: სიმძლავრე და გარბენი",
-        "en": "The Veteran line: power and range"
+        "ka": "სიმძლავრე და გარბენი",
+        "en": "Power and range"
       },
       "blurb": {
-        "ka": "შორ მანძილზე რაიდერების არჩევანი. 4700 Wh-მდე ბატარეა და ჩარჩო, რომელიც უსწორმასწორო გზას ითმენს.",
-        "en": "What long-distance riders pick. Up to 4700 Wh and a frame that tolerates broken tarmac."
+        "ka": "შორ მანძილზე რაიდერების არჩევანი. 4700 Wh-მდე ბატარეა და ჩარჩო, რომელიც ბევრს იტანს.",
+        "en": "Long-distance riders pick. Up to 4700 Wh and a frame that can take a beating."
       }
     },
     {
