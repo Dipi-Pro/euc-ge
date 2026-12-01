@@ -1044,7 +1044,7 @@ window.CATALOG = {
         "peakW": 2400,
         "batteryWh": 420,
         "voltage": 67,
-        "cells": "Samsung 35E 18650",
+        "cells": "Samsung 35E (18650)",
         "topSpeedKmh": 30,
         "rangeKm": 35,
         "tire": "2.125xR10",
