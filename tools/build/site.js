@@ -49,6 +49,10 @@
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' +
     '<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+  var SEARCH = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+    'stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
+  var HEART = '<svg class="fav__i" viewBox="0 0 24 24" width="1em" height="1em" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>';
   var ICON_PATHS = {
     wheel: '<circle cx="12" cy="14" r="6.5"/><circle cx="12" cy="14" r="2"/><path d="M8.5 7.5V4h7v3.5"/>',
     wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0-5.4 5.9L3.5 16l4.5 4.5 5.6-5.6a4.5 4.5 0 0 0 5.9-5.4l-2.8 2.8-3.2-.8-.8-3.2z"/>',
@@ -144,6 +148,12 @@
       /* ნაწილის / აქსესუარის გვერდი: მისი განყოფილების ქვეშ, მაგ. /aksesuarebi/mirror-wrist/ */
       extra: function (lang, x) { return U.cat(lang, String(x.cat || "").split("/")[0]) + x.id + "/"; }
     };
+    /* რჩეულები: ♡ ღილაკი (key: "w:<მონობორბლის id>" ან "x:<პროდუქტის id>"); სია ინახება ბრაუზერში (app.js) */
+    function favBtn(L, key, cls, withLabel) {
+      return '<button type="button" class="' + cls + '" data-fav="' + esc(key) + '" aria-pressed="false" data-add="' + esc(L.t("fav.add")) +
+        '" data-remove="' + esc(L.t("fav.remove")) + '" data-added="' + esc(L.t("fav.added")) + '" aria-label="' + esc(L.t("fav.add")) +
+        '" title="' + esc(L.t("fav.add")) + '">' + HEART + (withLabel ? "<span>" + esc(L.t("fav.btn")) + "</span>" : "") + "</button>";
+    }
     /* გაზიარების ღილაკი: ტელეფონზე სისტემის "Share" ფანჯარა, კომპიუტერზე ბმულის კოპირება (app.js) */
     function shareBtn(L, path, title, cls, label) {
       return '<button type="button" class="' + (cls || "share") + '" data-share="' + esc(path) + '" data-title="' + esc(title) +
@@ -241,6 +251,17 @@
         "      " + item("about", r.about) + "\n" +
         "      " + item("contact", r.contact) + "\n" +
         "    </nav>\n" +
+        /* ძებნა: ფანჯარას და ძებნას app.js აკეთებს, ტექსტები აქედან იღებს */
+        '    <button class="top__search" type="button" data-search-open data-index="/assets/search-' + L.lang + ".json?v=" + (VER.js || "1") +
+        '" data-ph="' + esc(L.t("search.ph")) + '" data-hint="' + esc(L.t("search.hint")) + '" data-empty="' + esc(L.t("search.empty")) +
+        '" data-wa="' + esc(L.wa(null)) + '" data-wa-label="' + esc(L.t("search.wa")) + '" data-close="' + esc(L.t("cta.close")) +
+        '" aria-label="' + esc(L.t("search.btn")) + '" title="' + esc(L.t("search.btn")) + ' (Ctrl+K)">' + SEARCH + "</button>\n" +
+        /* რჩეულები: ♡ და რაოდენობა; დაჭერით იხსნება სია (app.js) */
+        '    <button class="top__fav" type="button" data-fav-open data-title="' + esc(L.t("fav.title")) + '" data-empty="' + esc(L.t("fav.empty")) +
+        '" data-wa-num="' + esc(META.whatsapp) + '" data-wa-intro="' + esc(L.t("fav.waIntro")) + '" data-wa-label="' + esc(L.t("fav.wa")) +
+        '" data-remove="' + esc(L.t("fav.remove")) + '" data-close="' + esc(L.t("cta.close")) +
+        '" aria-label="' + esc(L.t("fav.title")) + '" title="' + esc(L.t("fav.title")) + '">' + HEART +
+        '<span class="top__favn" hidden>0</span></button>\n' +
         '    <div class="seg seg--lang" aria-label="' + esc(L.t("lang.label")) + '">' + langLink("ka", hrefs.ka) + langLink("en", hrefs.en) + "</div>\n" +
         '    <div class="seg seg--theme" aria-label="' + esc(L.t("theme.label")) + '">' +
         '<button data-theme-set="light" aria-pressed="false" title="' + esc(L.t("theme.light")) + '">☀</button>' +
@@ -299,7 +320,7 @@
               : "") +
           "</div>" +
           '<button class="pick" data-pick="' + w.id + '" aria-pressed="false">' + esc(L.t("cmp.add")) + "</button>" +
-          shareBtn(L, url, full, "share share--card") +
+          shareBtn(L, url, full, "share share--card") + favBtn(L, "w:" + w.id, "fav fav--card") +
           '<div class="card__body">' +
             '<span class="card__brand">' + esc(b.name) + "</span>" +
             /* ბრენდი უკვე წერია ზემოთ; სათაურში სრული სახელი რჩება ძიებისთვის, ეკრანზე მხოლოდ მოდელი ჩანს */
@@ -349,7 +370,7 @@
       return (
         '<article class="card" data-cat="' + esc(x.cat || "") + '">' +
           extraPlate(L, x, name, url) +
-          shareBtn(L, url, name, "share share--card") +
+          shareBtn(L, url, name, "share share--card") + favBtn(L, "x:" + x.id, "fav fav--card") +
           '<div class="card__body">' +
             "<" + h + ' class="card__name"><a href="' + url + '">' + esc(name) + "</a></" + h + ">" +
             (x.blurb ? '<p class="sheet__blurb">' + esc(L.loc(x.blurb)) + "</p>" : "") +
@@ -778,7 +799,8 @@
           "</div>" +
           '<div class="sheet__acts">' + waLink(L, full, "btn", esc(L.t("cta.wa"))) +
             '<button class="btn btn--ghost" data-pick="' + w.id + '" aria-pressed="false">' + esc(L.t("cmp.add")) + "</button>" +
-            shareBtn(L, path, full, "btn btn--ghost share share--btn", L.t("share.btn")) + "</div>" +
+            shareBtn(L, path, full, "btn btn--ghost share share--btn", L.t("share.btn")) +
+            favBtn(L, "w:" + w.id, "btn btn--ghost fav fav--btn", true) + "</div>" +
           '<div class="guar"><span class="guar__icon">' + SHIELD + "</span><div>" +
             '<strong class="guar__t">' + esc(L.t("warranty.title", { n: META.warrantyMonths })) + "</strong>" +
             '<p class="guar__p">' + esc(L.t("warranty.body")) + "</p></div></div>" +
@@ -901,7 +923,8 @@
           (price ? '<div class="price product__price">' + price + "</div>" : '<p class="product__kind">' + esc(L.t("extra.askPrice")) + "</p>") +
           (x.blurb ? '<p class="sheet__blurb">' + esc(L.loc(x.blurb)) + "</p>" : "") +
           '<div class="sheet__acts">' + waLink(L, name, "btn", esc(L.t("cta.wa"))) +
-            shareBtn(L, path, name, "btn btn--ghost share share--btn", L.t("share.btn")) + "</div>" +
+            shareBtn(L, path, name, "btn btn--ghost share share--btn", L.t("share.btn")) +
+            favBtn(L, "x:" + x.id, "btn btn--ghost fav fav--btn", true) + "</div>" +
           (x.desc ? '<h2 class="sheet__h">' + esc(L.t("sheet.about")) + "</h2>" + '<p class="sheet__blurb">' + esc(L.loc(x.desc)) + "</p>" : "") +
           (specs ? '<h2 class="sheet__h">' + esc(L.t("sheet.specs")) + "</h2>" + '<table class="table"><tbody>' + specs + "</tbody></table>" : "") +
         "</div>\n</div>\n</article>\n" +
@@ -1218,6 +1241,65 @@
     });
     sm.push("</urlset>");
     files["/sitemap.xml"] = sm.join("\n") + "\n";
+
+    /* --- საიტის ძებნა: /assets/search-ka.json და -en.json (app.js ტვირთავს ძებნის გახსნისას) ---
+       t: სათაური, s: ქვესათაური, u: ბმული, i: ფოტო, p: ფასი, k: საკვანძო სიტყვები (ორივე ენაზე),
+       d: აღწერა (მხოლოდ ზუსტი დამთხვევისთვის), g: ჯგუფი (1 მონობორბალი, 2 პროდუქტი, 3 სხვა) */
+    var WHEEL_WORDS = "მონობორბალი მონობორბლები მონოციკლი მონოვილი ცალბორბალა ელექტრო ბორბალი უნიციკლი " +
+      "euc unicycle electric monowheel monocycle моноколесо";
+    /* დამატებითი სიტყვები ქვეკატეგორიებისთვის (id -> სიტყვები), რასაც მყიდველი შეიძლება ჩაწეროს */
+    var CAT_WORDS = {
+      pads: "პადი პადები ბალიში pad pads", seats: "სავარძელი სკამი დასაჯდომი სადგომი seat saddle",
+      alarms: "საყვირი სიგნალი სიგნალიზაცია ზარი horn alarm bell", lights: "ციმციმა შუქი ნათურა light lights led",
+      locks: "საკეტი ბოქლომი lock", mirrors: "სარკე სარკეები mirror mirrors", tires: "საბურავი საბურავები ბორბალი tire tyre",
+      lubricants: "საპოხი ზეთი lube grease", helmets: "ჩაფხუტი ჩაფხუტები helmet", knee: "სამუხლე მუხლი knee",
+      elbow: "საიდაყვე იდაყვი elbow", wrist: "მაჯა მაჯის wrist", body: "ჯავშანი დამცავი armour armor body",
+      shorts: "შორტი shorts", shoes: "ფეხსაცმელი ბოტასი shoes", print3d: "3d ბეჭდვა print printed"
+    };
+    function searchIndex(L) {
+      var other = mk(L.other), out = [];
+      var both = function (o) { return o == null ? "" : typeof o === "string" ? o : [o.ka, o.en].filter(Boolean).join(" "); };
+      WHEELS.forEach(function (w) {
+        var s = w.specs;
+        out.push({
+          g: 1, f: "w:" + w.id, t: fullName(w), s: L.t("product.kind"), u: U.product(L.lang, w), i: img(w.images[0], 480), p: L.price(w.priceGel),
+          k: [w.model, w.id, brandOf(w.brand).name, WHEEL_WORDS, L.t("product.kind"), other.t("product.kind"),
+            s.motorW + "w", s.batteryWh + "wh", s.voltage + "v"].join(" "),
+          d: L.loc(w.blurb) || ""
+        });
+      });
+      EXTRAS.forEach(function (x) {
+        var trail = catTrail(x);
+        if (!trail.length) return;
+        out.push({
+          g: 2, f: "x:" + x.id, t: L.loc(x.name), s: trail.map(function (n) { return L.loc(n.name); }).join(" › "), u: U.extra(L.lang, x),
+          i: x.images && x.images.length ? img(x.images[0], 480) : "", p: x.priceGel != null ? L.price(x.priceGel) : "",
+          k: [both(x.name), x.id.replace(/-/g, " ")].concat(trail.map(function (n) { return both(n.name) + " " + (CAT_WORDS[n.id] || ""); })).join(" "),
+          d: [L.loc(x.blurb), L.loc(x.desc)].filter(Boolean).join(" ")
+        });
+      });
+      BRANDS.forEach(function (b) {
+        if (!WHEELS.some(function (w) { return w.brand === b.id; })) return;
+        out.push({ g: 3, t: b.name, s: L.t("search.brand"), u: U.brand(L.lang, b), k: b.id + " " + WHEEL_WORDS, d: L.loc(b.blurb) || "" });
+      });
+      (function walk(nodes, pre) {
+        nodes.forEach(function (n) {
+          var p = pre.concat(n.id);
+          out.push({ g: 3, t: L.loc(n.name), s: L.t("search.cat"),
+            u: U.cat(L.lang, p[0]) + (p.length > 1 ? "#" + p.join("/") : ""), k: both(n.name) + " " + (CAT_WORDS[n.id] || "") });
+          if (n.children) walk(n.children, p);
+        });
+      })(TREE, []);
+      TIPS.forEach(function (tp) {
+        out.push({ g: 3, t: tp[L.lang].title, s: L.t("search.tip"), u: U.tip(L.lang, tp.slug), k: tp[L.other].title + " " + tp.slug.replace(/-/g, " "), d: tp[L.lang].desc });
+      });
+      [["service", "service"], ["guide", "guide"], ["about", "about"], ["contact", "contact"], ["tips", "tips"]].forEach(function (pg) {
+        var key = pg[0] === "service" ? "svc.eyebrow" : "nav." + pg[0];
+        out.push({ g: 3, t: L.t(key), s: L.t("search.page"), u: L.r[pg[1]], k: other.t(key) });
+      });
+      return out;
+    }
+    LANGS.forEach(function (lang) { files["/assets/search-" + lang + ".json"] = json(searchIndex(mk(lang))); });
 
     /* --- robots.txt: ყველა საძიებოს და AI-ს ღია ---------------------------- */
     files["/robots.txt"] = [

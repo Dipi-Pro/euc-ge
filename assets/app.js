@@ -361,6 +361,247 @@
     } else copy();
   }
 
+  /* --- ძებნა ---------------------------------------------------------------
+     ინდექსი: /assets/search-<ენა>.json (აწყობისას იქმნება). ქართული და ლათინური
+     ერთნაირად იძებნება (ქართული ლათინურად გადაიწერება), არასრული სიტყვა და
+     1-2 ასოს შეცდომაც იპოვება: "კინგსონგ", "kingsong", "kingson", "shermn", "სარკის". */
+  var GEO = { "ა": "a", "ბ": "b", "გ": "g", "დ": "d", "ე": "e", "ვ": "v", "ზ": "z", "თ": "t", "ი": "i", "კ": "k", "ლ": "l",
+    "მ": "m", "ნ": "n", "ო": "o", "პ": "p", "ჟ": "zh", "რ": "r", "ს": "s", "ტ": "t", "უ": "u", "ფ": "f", "ქ": "k", "ღ": "gh",
+    "ყ": "q", "შ": "sh", "ჩ": "ch", "ც": "ts", "ძ": "dz", "წ": "ts", "ჭ": "ch", "ხ": "kh", "ჯ": "j", "ჰ": "h" };
+  function sNorm(s) {
+    return String(s || "").toLowerCase().replace(/[ა-ჰ]/g, function (c) { return GEO[c] || ""; })
+      .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9Ѐ-ӿ]+/g, " ")
+      /* ქართულად და ლათინურად ერთნაირად ჟღერადი: ქსენო = xeno, ლინქსი = lynx, პატონი = patton */
+      .replace(/([a-z])\1/g, "$1").replace(/ks/g, "x").replace(/y/g, "i").replace(/w/g, "v").replace(/ph/g, "f")
+      .trim();
+  }
+  /* რამდენი ასოა განსხვავებული (გადასმული ასოც ერთ შეცდომად ითვლება) */
+  function sDist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev2 = null, prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var rowMin = i;
+      for (j = 1; j <= b.length; j++) {
+        var c = a[i - 1] === b[j - 1] ? 0 : 1;
+        var v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c);
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur[j] = v; if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function sPrep(items) {
+    return items.map(function (it) {
+      var title = sNorm(it.t);
+      return {
+        it: it, compact: title.replace(/ /g, ""),
+        f: [[title.split(" "), 3], [sNorm(it.k).split(" "), 2], [sNorm(it.s).split(" "), 1], [sNorm(it.d).split(" "), 0.6]]
+      };
+    });
+  }
+  /* ერთი საძიებო სიტყვის ქულა ერთ პროდუქტზე (0 = არ ემთხვევა) */
+  function sWord(q, rec) {
+    var best = 0, max = q.length <= 3 ? 0 : q.length <= 5 ? 1 : 2;
+    if (q.length >= 2 && rec.compact.indexOf(q) >= 0) best = 7 * 3;
+    rec.f.forEach(function (fw) {
+      var words = fw[0], w = fw[1], fuzzy = w >= 1;
+      for (var i = 0; i < words.length; i++) {
+        var t = words[i], s = 0;
+        if (!t) continue;
+        if (t === q) s = 10;
+        else if (t.indexOf(q) === 0) s = 8 - Math.min(3, (t.length - q.length) / 3);
+        else if (q.length >= 2 && fw[1] >= 2 && t.indexOf(q) > 0) s = 5;
+        else if (fuzzy && max && t.length >= 3) {
+          var d = Math.min(sDist(q, t, max), q.length < t.length ? sDist(q, t.slice(0, q.length), max) : max + 1);
+          if (d <= max) s = 6 - 2 * d;
+        }
+        if (s * w > best) best = s * w;
+      }
+    });
+    return best;
+  }
+  function sFind(recs, query) {
+    var qs = sNorm(query).split(" ").filter(Boolean);
+    if (!qs.length) return [];
+    var res = [];
+    recs.forEach(function (rec) {
+      var total = 0, hit = 0;
+      qs.forEach(function (q) { var s = sWord(q, rec); if (s) { hit++; total += s; } });
+      /* ყველა სიტყვა უნდა დაემთხვეს; გრძელ ძებნაში ერთი სიტყვის გამოტოვება ნებადართულია */
+      if (!hit || (hit < qs.length && (qs.length < 3 || hit < qs.length - 1))) return;
+      total = total * (hit / qs.length) + (rec.it.g === 1 ? 2 : rec.it.g === 2 ? 1 : 0);
+      /* სიის თავში: რომლის სახელის რომელიმე სიტყვაც ჩაწერილი ასოებით იწყება
+         (რამდენიმე სიტყვის ძებნისას თითოეული სიტყვა) */
+      var titleWords = rec.f[0][0];
+      var starts = qs.every(function (q) { return titleWords.some(function (t) { return t.indexOf(q) === 0; }); });
+      res.push({ it: rec.it, s: total, top: starts ? 1 : 0 });
+    });
+    res.sort(function (a, b) { return b.top - a.top || b.s - a.s || a.it.g - b.it.g || a.it.t.localeCompare(b.it.t); });
+    return res.slice(0, 10).map(function (r) { return r.it; });
+  }
+
+  /* ინდექსი ერთხელ იტვირთება (ძებნისთვის და რჩეულებისთვის) */
+  var IDX = {};
+  function loadIndex(url) {
+    if (!IDX[url]) IDX[url] = fetch(url).then(function (r) { return r.json(); });
+    return IDX[url];
+  }
+
+  /* --- რჩეულები --------------------------------------------------------------
+     ♡ ღილაკი ყველა პროდუქტზე (data-fav="w:<id>" ან "x:<id>"). სია ინახება ბრაუზერში
+     (localStorage "zipi-fav"), ჰედერში ჩანს რაოდენობა; დაჭერით იხსნება სია ფოტოებით,
+     ფასებით და "სიის გაგზავნა WhatsApp-ზე" ღილაკით. */
+  var STORE_FAV = "zipi-fav";
+  function favs() { try { var v = JSON.parse(recall(STORE_FAV) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function favSync() {
+    var list = favs();
+    $$("[data-fav]").forEach(function (b) {
+      var on = list.indexOf(b.dataset.fav) >= 0, label = on ? b.dataset.remove : b.dataset.add;
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", label); b.title = label;
+    });
+    $$(".top__favn").forEach(function (n) { n.textContent = String(list.length); n.hidden = !list.length; });
+    if (FV && FV.dlg.open) favRender();
+  }
+  function favToggle(btn) {
+    var list = favs(), key = btn.dataset.fav, i = list.indexOf(key);
+    if (i >= 0) list.splice(i, 1); else { list.unshift(key); toast(btn.dataset.added || "♥"); }
+    remember(STORE_FAV, list.length ? JSON.stringify(list) : null);
+    favSync();
+  }
+  var FV = null; /* { dlg, list, foot, btn } */
+  function favOpen(btn) {
+    if (!FV) {
+      var d = btn.dataset, dlg = document.createElement("dialog");
+      dlg.className = "search favs";
+      dlg.innerHTML = '<div class="search__box"><div class="search__bar favs__bar"><b class="favs__h"></b>' +
+        '<button type="button" class="search__x" data-fav-close>✕</button></div>' +
+        '<div class="search__list favs__list"></div><div class="favs__foot"></div></div>';
+      document.body.appendChild(dlg);
+      $(".favs__h", dlg).textContent = d.title || "";
+      $(".search__x", dlg).setAttribute("aria-label", d.close || "✕");
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      FV = { dlg: dlg, list: $(".favs__list", dlg), foot: $(".favs__foot", dlg), btn: btn, items: null };
+      var sb = $("[data-search-open]");
+      if (sb) loadIndex(sb.dataset.index).then(function (items) { FV.items = items; favRender(); }).catch(function () { FV.items = []; favRender(); });
+      else FV.items = [];
+    }
+    FV.dlg.showModal();
+    favRender();
+  }
+  function favRender() {
+    var d = FV.btn.dataset, list = FV.list, foot = FV.foot, keys = favs();
+    list.innerHTML = ""; foot.innerHTML = "";
+    if (!FV.items) return;
+    var byKey = {};
+    FV.items.forEach(function (it) { if (it.f) byKey[it.f] = it; });
+    var shown = keys.map(function (k) { return byKey[k]; }).filter(Boolean);
+    if (!shown.length) { list.appendChild(sEl("p", "search__hint", d.empty)); return; }
+    shown.forEach(function (it) {
+      var row = sEl("div", "favs__row");
+      var a = document.createElement("a");
+      a.className = "search__item"; a.href = it.u;
+      var th = sEl("span", "search__img");
+      if (it.i) { var im = document.createElement("img"); im.src = it.i; im.alt = ""; im.loading = "lazy"; th.appendChild(im); }
+      else th.classList.add("search__img--none");
+      var tx = sEl("span", "search__txt");
+      tx.appendChild(sEl("b", "", it.t)); tx.appendChild(sEl("small", "", it.s));
+      a.appendChild(th); a.appendChild(tx);
+      if (it.p) a.appendChild(sEl("span", "search__price", it.p));
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "favs__rm"; rm.textContent = "✕";
+      rm.setAttribute("aria-label", d.remove || "✕"); rm.title = d.remove || "";
+      rm.dataset.favRemove = it.f;
+      row.appendChild(a); row.appendChild(rm);
+      list.appendChild(row);
+    });
+    /* მთელი სია ერთი შეტყობინებით WhatsApp-ზე */
+    var text = (d.waIntro || "") + "\n" + shown.map(function (it) { return "• " + it.t + (it.p ? " (" + it.p + ")" : "") + "\n" + location.origin + it.u; }).join("\n");
+    var wa = document.createElement("a");
+    wa.className = "btn"; wa.target = "_blank"; wa.rel = "noopener";
+    wa.href = "https://wa.me/" + (d.waNum || "") + "?text=" + encodeURIComponent(text);
+    wa.textContent = d.waLabel || "WhatsApp";
+    foot.appendChild(wa);
+  }
+  window.addEventListener("storage", function (e) { if (e.key === STORE_FAV) favSync(); });
+
+  var SR = null; /* { dlg, input, list, recs, btn, sel } */
+  function searchOpen(btn) {
+    if (!SR) {
+      var d = btn.dataset;
+      var dlg = document.createElement("dialog");
+      dlg.className = "search";
+      dlg.innerHTML =
+        '<div class="search__box"><div class="search__bar">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
+        '<input type="search" class="search__in" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
+        '<button type="button" class="search__x" data-search-close>✕</button></div>' +
+        '<div class="search__list" role="listbox"></div></div>';
+      document.body.appendChild(dlg);
+      SR = { dlg: dlg, input: $(".search__in", dlg), list: $(".search__list", dlg), recs: null, btn: btn, sel: -1 };
+      SR.input.placeholder = d.ph || "";
+      SR.input.setAttribute("aria-label", btn.getAttribute("aria-label") || "");
+      $(".search__x", dlg).setAttribute("aria-label", d.close || "✕");
+      SR.input.addEventListener("input", searchRun);
+      SR.input.addEventListener("keydown", function (e) {
+        var items = $$(".search__item", SR.list);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!items.length) return;
+          SR.sel = (SR.sel + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+          items.forEach(function (a, i) { a.setAttribute("aria-selected", String(i === SR.sel)); });
+          items[SR.sel].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Enter") {
+          var go = items[SR.sel >= 0 ? SR.sel : 0];
+          if (go) { e.preventDefault(); location.href = go.href; }
+        }
+      });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      loadIndex(d.index).then(function (items) { SR.recs = sPrep(items); searchRun(); })
+        .catch(function () { SR.recs = []; });
+    }
+    SR.dlg.showModal();
+    SR.input.focus();
+    SR.input.select();
+    searchRun();
+  }
+  function searchRun() {
+    var q = SR.input.value, d = SR.btn.dataset, list = SR.list;
+    SR.sel = -1;
+    list.innerHTML = "";
+    if (!q.trim()) { list.appendChild(sEl("p", "search__hint", d.hint)); return; }
+    if (!SR.recs) return;
+    var found = sFind(SR.recs, q);
+    if (!found.length) {
+      var p = sEl("div", "search__none", d.empty);
+      var a = document.createElement("a"); a.className = "btn btn--sm"; a.href = d.wa; a.target = "_blank"; a.rel = "noopener"; a.textContent = d.waLabel;
+      p.appendChild(a); list.appendChild(p); return;
+    }
+    found.forEach(function (it) {
+      var a = document.createElement("a");
+      a.className = "search__item"; a.href = it.u; a.setAttribute("role", "option");
+      var th = sEl("span", "search__img");
+      if (it.i) { var im = document.createElement("img"); im.src = it.i; im.alt = ""; im.loading = "lazy"; th.appendChild(im); }
+      else th.classList.add("search__img--none");
+      var tx = sEl("span", "search__txt");
+      tx.appendChild(sEl("b", "", it.t)); tx.appendChild(sEl("small", "", it.s));
+      a.appendChild(th); a.appendChild(tx);
+      if (it.p) a.appendChild(sEl("span", "search__price", it.p));
+      list.appendChild(a);
+    });
+  }
+  function sEl(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    var btn = $("[data-search-open]");
+    if (!btn) return;
+    if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); searchOpen(btn); }
+    else if (e.key === "/" && !typing) { e.preventDefault(); searchOpen(btn); }
+  });
+
   /* --- მოვლენები: ერთი listener მთელ დოკუმენტზე -------------------------- */
   document.addEventListener("click", function (e) {
     var hit = function (sel) { return e.target.closest(sel); };
@@ -376,6 +617,12 @@
     if ((el = hit("[data-view-step]"))) { if (G) showPhoto(G, G.idx + Number(el.dataset.viewStep)); return; }
     if ((el = hit("[data-photo-step]"))) { var pg = galOf(el); if (pg) showPhoto(pg, pg.idx + Number(el.dataset.photoStep)); return; }
     if ((el = hit("[data-share]"))) { e.preventDefault(); share(el); return; }
+    if ((el = hit("[data-fav]"))) { e.preventDefault(); favToggle(el); return; }
+    if ((el = hit("[data-fav-open]"))) { favOpen(el); return; }
+    if (hit("[data-fav-close]")) { FV.dlg.close(); return; }
+    if ((el = hit("[data-fav-remove]"))) { var fl = favs(), fi = fl.indexOf(el.dataset.favRemove); if (fi >= 0) fl.splice(fi, 1); remember(STORE_FAV, fl.length ? JSON.stringify(fl) : null); favSync(); return; }
+    if ((el = hit("[data-search-open]"))) { searchOpen(el); return; }
+    if (hit("[data-search-close]")) { SR.dlg.close(); return; }
     if ((el = hit("[data-close]"))) { el.closest("dialog").close(); return; }
     if ((el = hit("[data-nav-toggle]"))) {
       el.setAttribute("aria-expanded", String(el.closest(".nav__drop").classList.toggle("nav__drop--open")));
@@ -416,6 +663,7 @@
     initSort();
     initSubcats();
     initGallery();
+    favSync();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
