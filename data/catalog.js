@@ -716,7 +716,7 @@ window.CATALOG = {
         "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 50,
         "rangeKm": 60,
-        "tire": "3.0-10",
+        "tire": "3.0-R10",
         "suspensionMm": 70,
         "suspType": "hydraulic",
         "weightKg": 24.5,
@@ -763,7 +763,7 @@ window.CATALOG = {
         "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 60,
         "rangeKm": 80,
-        "tire": "3.0-12",
+        "tire": "3.0-R12",
         "suspensionMm": 90,
         "suspType": "hydraulic",
         "weightKg": 29,
@@ -849,13 +849,13 @@ window.CATALOG = {
       },
       "specs": {
         "motorW": 3200,
-        "peakW": null,
+        "peakW": 8000,
         "batteryWh": 2700,
         "voltage": 151,
-        "cells": "Samsung 50S 21700",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 90,
         "rangeKm": 130,
-        "tire": "80/90-14",
+        "tire": "80/90-R14",
         "suspensionMm": 150,
         "suspType": "hydraulic",
         "weightKg": 38.8,
@@ -864,7 +864,7 @@ window.CATALOG = {
         "fastA": 20,
         "fastH": "2",
         "maxLoadKg": 136,
-        "climbDeg": null,
+        "climbDeg": 30,
         "ip": "IPX6"
       }
     },
@@ -883,9 +883,9 @@ window.CATALOG = {
           "24 MOSFET-იანი კონტროლერი 680 ამპერი პიკური დენით. ჰოლის სენსორის მწყობრიდან გამოსვლისას ბალანსს ინარჩუნებს.",
           "80 მმ FastAce ჰიდრავლიკური ამორტიზაცია პროგრესიული ზამბარით; შეკუმშვა და დაბრუნება რეგულირდება.",
           "ჭკვიანი BMS აჩვენებს თითოეული ელემენტის ძაბვას, ტემპერატურას და დატენვა-განმუხტვის დენს.",
-          "ბატარეის კოლოფები მაგნიუმისაა: პირველ Patton-ზე დაახლოებით 3.5 კგ-ით მსუბუქია.",
-          "ორი 18 W წინა ფარი (2000 ლუმენი) და ხმოვანი გაფრთხილება, როცა ბატარეა იცლება.",
-          "ორი დასატენი პორტი: შესაბამისი დამტენებით 20 ამპერამდე."
+          "ბატარეის კოლოფები მაგნიუმისაა: პირველი თაობის Patton-ზე დაახლოებით 3.5 კგ-ით მსუბუქია.",
+          "ორი 18 W წინა ფარით (2000 ლუმენი) და ხმოვანი სიგნალით, როცა ბატარეა იცლება.",
+          "ორი დამტენი პორტი: შესაბამისი დამტენით 20 ამპერამდე."
         ],
         "en": [
           "A 24-MOSFET controller with 680 A peak current. It keeps balancing if a hall sensor fails.",
@@ -893,7 +893,7 @@ window.CATALOG = {
           "Smart BMS showing each cell's voltage, temperature and charge/discharge current.",
           "Magnesium battery boxes: about 3.5 kg lighter than the original Patton.",
           "Twin 18 W headlights (2000 lumens) and an audible warning as the battery runs down.",
-          "Two charge ports: up to 20 A with matching chargers."
+          "Two charge ports: up to 20 A with matching charger."
         ]
       },
       "specs": {
@@ -904,7 +904,7 @@ window.CATALOG = {
         "cells": "Samsung 50S 21700, 30S4P",
         "topSpeedKmh": 80,
         "rangeKm": 110,
-        "tire": "3.0-12",
+        "tire": "3.0-R12",
         "suspensionMm": 80,
         "suspType": "hydraulic",
         "weightKg": 36.5,
@@ -914,7 +914,7 @@ window.CATALOG = {
         "fastH": "1.5",
         "maxLoadKg": 145,
         "climbDeg": 40,
-        "ip": null
+        "ip": "IPX6"
       }
     },
     {
@@ -924,22 +924,22 @@ window.CATALOG = {
       "priceGel": 9900,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "3800 W ძრავი (10000 W პიკზე), 2700 Wh და სრული ამორტიზაცია 20-ინჩიან ბორბალზე. თბილისის ორმოებსა და მთის ბილიკებზე გათვლილი მოდელი.",
-        "en": "3800 W (10000 W peak), 2700 Wh and full suspension on a 20-inch wheel. Built for Tbilisi potholes and mountain trails alike."
+        "ka": "3800 W ძრავი (10000 W პიკზე), 2700 Wh და სრული ამორტიზაცია 20-ინჩიან ბორბალზე. იდეალური ასფალტიდან დაწყებული, ორმოების და მთის ბილიკებით გაგრძელებული ნებისმიერი რელიეფისთვის გათვლილი.",
+        "en": "3800 W (10000 W peak), 2700 Wh and full suspension on a 20-inch wheel. Built for any terrain, from smooth asphalt to potholed roads and mountain trails."
       },
       "features": {
         "ka": [
-          "C42 ძრავი 42 მმ სიგანის სტატორით: პირველ Lynx-ზე 25%-ით მძლავრი.",
+          "C42 ძრავი 42 მმ სიგანის მაგნიტებით: პირველი თაობის Lynx-ზე 25%-ით მძლავრი.",
           "36 MOSFET-იანი კონტროლერი 840 ამპერი პიკური დენით; ძრავს ტემპერატურის სენსორი აქვს.",
           "90 მმ FastAce ჰიდრავლიკური ამორტიზაცია ზამბარით და ჰაერის კამერით; შეკუმშვა და დაბრუნება ორივე მხარეს რეგულირდება.",
-          "დიდი წვეტიანი პედლები სამ სიმაღლეზე ყენდება. ფეხის კაუჭები და დარტყმაგამძლე დასაკეცი სადგამი ჩაშენებულია.",
+          "დიდი წვეტიანი პედლები ორ სიმაღლეზე ყენდება. ფეხის კაუჭები და დარტყმაგამძლე დასაკეცი სადგამი ჩაშენებულია.",
           "დატენვა 15 ამპერამდე (მწარმოებლის ინსტრუქციით): 10 ამპერით ბატარეა დაახლოებით 2 საათში ივსება."
         ],
         "en": [
-          "C42 motor with a 42 mm stator: 25% more power than the original Lynx.",
+          "C42 motor with a 42 mm magnets: 25% more power than the original Lynx.",
           "A 36-MOSFET controller with 840 A peak current; the motor has a temperature sensor.",
           "90 mm FastAce hydraulic suspension with a coil spring and an air chamber; compression and rebound adjust on both sides.",
-          "Large spiked pedals with three height positions. Toe hooks and a crash-resistant folding kickstand are built in.",
+          "Large spiked pedals with two height positions. Toe hooks and a crash-resistant folding kickstand are built in.",
           "Charging up to 15 A (per the manufacturer's manual): at 10 A the pack fills in about 2 hours."
         ]
       },
@@ -948,10 +948,10 @@ window.CATALOG = {
         "peakW": 10000,
         "batteryWh": 2700,
         "voltage": 151,
-        "cells": "Samsung 50S 21700",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 100,
         "rangeKm": 130,
-        "tire": "80/90-14",
+        "tire": "80/90-R14",
         "suspensionMm": 90,
         "suspType": "hydraulicAir",
         "weightKg": 42.5,
@@ -961,7 +961,7 @@ window.CATALOG = {
         "fastH": "1.5",
         "maxLoadKg": 150,
         "climbDeg": 45,
-        "ip": null
+        "ip": "IPX6"
       }
     },
     {
@@ -997,19 +997,19 @@ window.CATALOG = {
         "peakW": 10000,
         "batteryWh": 4700,
         "voltage": 176,
-        "cells": "Samsung 50S 21700, 42S6P",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 120,
         "rangeKm": 230,
-        "tire": "80/90-14",
+        "tire": "80/90-R14",
         "suspensionMm": 90,
         "suspType": "hydraulicAir",
         "weightKg": 52,
         "chargerA": 5,
-        "chargeH": "6",
+        "chargeH": "5-6",
         "fastA": 20,
         "fastH": "1.5",
         "maxLoadKg": 150,
-        "climbDeg": null,
+        "climbDeg": 45,
         "ip": "IPX6"
       }
     },
@@ -1020,15 +1020,15 @@ window.CATALOG = {
       "priceGel": 1700,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "800 W ძრავი (2400 W პიკზე), 420 Wh ბატარეა და 14-ინჩიანი ბორბალი 14.5 კილოგრამად. 14D Pro კატალოგში ყველაზე მსუბუქი და ხელმისაწვდომი მოდელია: სწავლისთვის და ქალაქში მოკლე მარშრუტებისთვის.",
+        "ka": "800 W ძრავი (2400 W პიკზე), 420 Wh ბატარეა და 14-ინჩიანი ბორბალი 14.5 კილოგრამში. 14D Pro კატალოგში ყველაზე მსუბუქი და ხელმისაწვდომი მოდელია: სწავლისთვის და ქალაქში მოკლე მარშრუტებისთვის.",
         "en": "An 800 W motor (2400 W peak), a 420 Wh battery and a 14-inch wheel at 14.5 kg. The 14D Pro is the lightest and most affordable wheel here: made for learning and short city trips."
       },
       "features": {
         "ka": [
           "Samsung 35E ელემენტებით აწყობილი ბატარეა და ჩაშენებული BMS (ბატარეის მართვის სისტემა).",
           "სრული დატენვა დაახლოებით 3.5 საათში.",
-          "მაქსიმალური სიჩქარე 30 კმ/სთ; დამწყებისთვის ზღვარი აპლიკაციაში შეგიძლია კიდევ შეამცირო.",
-          "14.5 კგ და კომპაქტური 14-ინჩიანი ბორბალი: ხელში ტარება და მანქანაში ჩადება მარტივია.",
+          "მაქსიმალური სიჩქარე 30 კმ/სთ; დამწყებისთვის ზღვარი აპლიკაციაში შეგიძლია კიდევ უფრო შეამცირო.",
+          "14.5 კგ და კომპაქტური 14-ინჩიანი ბორბალი: ხელში აწევა და მანქანაში ჩადება მარტივია.",
           "რაიდერის მაქსიმალური წონა 120 კგ."
         ],
         "en": [
@@ -1047,7 +1047,7 @@ window.CATALOG = {
         "cells": "Samsung 35E 18650",
         "topSpeedKmh": 30,
         "rangeKm": 35,
-        "tire": "14x2.125",
+        "tire": "2.125xR10",
         "suspensionMm": 0,
         "suspType": "none",
         "weightKg": 14.5,
@@ -1056,8 +1056,8 @@ window.CATALOG = {
         "fastA": 2,
         "fastH": "3.5",
         "maxLoadKg": 120,
-        "climbDeg": null,
-        "ip": null
+        "climbDeg": 32,
+        "ip": "IPX5"
       }
     },
     {
@@ -1072,14 +1072,12 @@ window.CATALOG = {
       },
       "features": {
         "ka": [
-          "UL 2272 სერტიფიკატი: ელექტრო და ხანძარსაწინააღმდეგო უსაფრთხოების დამოუკიდებელი შემოწმება.",
           "Samsung 35E ელემენტები და ჭკვიანი BMS (ბატარეის მართვის სისტემა).",
           "მაქსიმალური სიჩქარე 40 კმ/სთ, რომელიც პირველი 5 კილომეტრის შემდეგ იხსნება.",
           "გარბენი 70 კმ-მდე; რეალური გარბენი წონაზე, სიჩქარეზე და ამინდზეა დამოკიდებული.",
           "კომპლექტის დამტენით დატენვა დაახლოებით 7 საათი, სწრაფი 5 ამპერიანი დამტენით დაახლოებით 3.5 საათი."
         ],
         "en": [
-          "UL 2272 certified: independent electrical and fire safety testing.",
           "Samsung 35E cells and a smart BMS (battery management system).",
           "40 km/h top speed, unlocked after the first 5 km.",
           "Up to 70 km of range; real-world range depends on weight, speed and weather.",
@@ -1091,10 +1089,10 @@ window.CATALOG = {
         "peakW": 3800,
         "batteryWh": 840,
         "voltage": 67,
-        "cells": "Samsung 35E 18650",
+        "cells": "Samsung 35E (18650)",
         "topSpeedKmh": 40,
         "rangeKm": 70,
-        "tire": "16x2.125",
+        "tire": "2.125xR12",
         "suspensionMm": 0,
         "suspType": "none",
         "weightKg": 17.4,
@@ -1103,8 +1101,8 @@ window.CATALOG = {
         "fastA": 5,
         "fastH": "3.5",
         "maxLoadKg": 120,
-        "climbDeg": null,
-        "ip": null
+        "climbDeg": 35,
+        "ip": "IPX5"
       }
     },
     {
@@ -1114,8 +1112,8 @@ window.CATALOG = {
       "priceGel": 7800,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "3500 W ძრავი (10000 W პიკზე), 2200 Wh ბატარეა და ოთხამორტიზატორიანი შეკიდება 38 კილოგრამად. F16 (Aven) KingSong-ის ახალი ოფროუდ F-სერიის შესასვლელი მოდელია: ქალაქშიც და ბილიკებზეც.",
-        "en": "A 3500 W motor (10000 W peak), a 2200 Wh battery and four-shock suspension at 38 kg. The F16 (Aven) is the entry model of KingSong's new off-road F series, at home in the city and on trails."
+        "ka": "3500 W ძრავი (10000 W პიკზე), 2200 Wh ბატარეა და ოთხ ამორტიზატორიანი დაკიდება 38 კილოგრამში. F16 (Aven) KingSong-ის ახალი ოფროუდ F-სერიის მოდელია: ქალაქისთვისაც და ბილიკებზეც.",
+        "en": "A 3500 W motor (10000 W peak), a 2200 Wh battery and four-shock suspension at 38 kg. The F16 (Aven) is the entry model of KingSong's new off-road F series, in the city and on trails."
       },
       "features": {
         "ka": [
@@ -1123,16 +1121,14 @@ window.CATALOG = {
           "ოთხი ამორტიზატორი 80 მმ-მდე სვლით: შეკუმშვა, დაბრუნება და ზამბარის დაჭიმულობა ცალ-ცალკე რეგულირდება.",
           "ბორბალი ძრავთან ერთად ცხრა ჭანჭიკით იხსნება, ამიტომ საბურავის შეცვლა მარტივია.",
           "ავტომატური ჩაკეტვა: მონობორბალი პატრონის მიახლოებისას თავისით ირთვება და დაშორებისას იკეტება.",
-          "30 W წინა ფარი, RGB უკანა განათება სამუხრუჭე სანათით და მოხვევის მაჩვენებლებით.",
-          "ნახშირბადის ბოჭკოს სახელური, წერტილოვანი ეკრანი და პროგრამის განახლება ინტერნეტით."
+          "30 W წინა ფარი, RGB უკანა განათება სამუხრუჭე სანათით და მოხვევის მაჩვენებლებით."
         ],
         "en": [
           "170 Nm of torque; full speed unlocks after the first 5 km.",
           "Four shocks with up to 80 mm of travel: compression, rebound and spring preload adjust separately.",
           "The wheel and motor come out after removing nine screws, which makes tyre changes easy.",
           "Proximity lock: the wheel powers up as its owner walks up and locks when they walk away.",
-          "A 30 W headlight and RGB rear lights with a brake light and turn signals.",
-          "Carbon-fibre handle, dot-matrix display and over-the-air firmware updates."
+          "A 30 W headlight and RGB rear lights with a brake light and turn signals."
         ]
       },
       "specs": {
@@ -1140,10 +1136,10 @@ window.CATALOG = {
         "peakW": 10000,
         "batteryWh": 2200,
         "voltage": 126,
-        "cells": "Samsung 50S 21700",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 80,
         "rangeKm": 110,
-        "tire": "3.0-12",
+        "tire": "3.0-R12",
         "suspensionMm": 80,
         "suspType": "hydraulic",
         "weightKg": 38,
@@ -1153,7 +1149,7 @@ window.CATALOG = {
         "fastH": "2.5",
         "maxLoadKg": 120,
         "climbDeg": 45,
-        "ip": "IP54"
+        "ip": "IPX6"
       }
     },
     {
@@ -1163,22 +1159,22 @@ window.CATALOG = {
       "priceGel": 9200,
       "oldPriceGel": null,
       "blurb": {
-        "ka": "5000 W ძრავი (9000 W პიკზე), 2664 Wh ბატარეა და 100 მმ ჰაერის ამორტიზაცია 41 კილოგრამად. F18 KingSong-ის ოფროუდ სერიის ძლიერი მოდელია: მოდულური კონსტრუქციით და მაგნიუმის ჩარჩოთი.",
+        "ka": "5000 W ძრავი (9000 W პიკზე), 2664 Wh ბატარეა და 100 მმ ჰაერის ამორტიზაცია 41 კილოგრამში. F18 KingSong-ის ოფროუდ სერიის ძლიერი მოდელია: მოდულური კონსტრუქციით და მაგნიუმის ჩარჩოთი.",
         "en": "A 5000 W motor (9000 W peak), a 2664 Wh battery and 100 mm of air suspension at 41 kg. The F18 is the muscle of KingSong's off-road series, with a modular build and a magnesium frame."
       },
       "features": {
         "ka": [
-          "ოთხწერტილიანი ჰაერის ამორტიზაცია 100 მმ სვლით და ჩაქრობის 25 დონით.",
-          "მოდულური კონსტრუქცია: ძრავი, განათება და დინამიკები სწრაფად მოსახსნელი შემაერთებლებით უერთდება.",
-          "Samsung 50S ელემენტები, 144 ცალი; კომპლექტის 10 ამპერიანი დამტენით ბატარეა 1-3 საათში ივსება.",
-          "რეგულირებადი პედლები: სიმაღლე 145-დან 245 მმ-მდე და დახრის კუთხე.",
-          "მაგნიუმის შენადნობის ჩარჩო, ნახშირბადის ბოჭკოს სახელური და ჩაშენებული Apple Find My."
+          "ოთხწერტილიანი ჰაერის ამორტიზაცია 100 მმ სვლით.",
+          "მოდულური კონსტრუქცია: ძრავი, განათება და დინამიკები სწრაფად მოხსნადი შემაერთებლებით უერთდება.",
+          "Samsung 50S ელემენტები, 144 ცალი; ქარხნული 10 ამპერიანი დამტენით ბატარეა 2-3 საათში ივსება.",
+          "პედლების სიმაღლის რეგულირება 30მმ-მდე ზემოთ/ქვემოთ.",
+          "მაგნიუმის მეტალის ჩარჩო, კარბონის სახელური და ჩაშენებული Apple Find My."
         ],
         "en": [
-          "Four-point air suspension with 100 mm of travel and 25 damping levels.",
+          "Four-point air suspension with 100 mm.",
           "Modular build: motor, lights and speakers plug in with quick-release connectors.",
-          "144 Samsung 50S cells; the included 10 A charger fills the pack in 1-3 hours.",
-          "Adjustable pedals: height from 145 to 245 mm, plus angle.",
+          "144 Samsung 50S cells; the included 10 A charger fills the pack in 2-3 hours.",
+          "Pedal height adjustable by up to 30 mm up or down.",
           "Magnesium alloy frame, carbon-fibre handle and built-in Apple Find My."
         ]
       },
@@ -1187,10 +1183,10 @@ window.CATALOG = {
         "peakW": 9000,
         "batteryWh": 2664,
         "voltage": 151,
-        "cells": "Samsung 50S 21700, 36S4P",
+        "cells": "Samsung 50S (21700)",
         "topSpeedKmh": 90,
         "rangeKm": 130,
-        "tire": "2.75-14",
+        "tire": "2.75-R14",
         "suspensionMm": 100,
         "suspType": "air",
         "weightKg": 41,
