@@ -58,7 +58,8 @@ window.I18N = {
 
     "hero.h1b": "ქალაქი დგას,",
     "hero.h1c": "შენ მოძრაობ",
-    "hero.lead": "კომპაქტური და ბიუჯეტური მოდელებიდან მაღალი სიმძლავრის მოდელებამდე ყველაზე საიმედო მწარმოებლებისგან: LEAPERKIM, NOSFET და KINGSONG. 12 თვიანი გარანტია და სერვისი ადგილზე.",
+    "hero.lead": "კომპაქტურიდან - მაღალი სიმძლავრის მოდელებამდე არჩევანი, მხოლოდ ბრენდები, რომლებზეც თავადაც დავდივართ: LEAPERKIM, NOSFET და KINGSONG.",
+    "hero.lead2": "12 თვიანი გარანტია და სერვისი ადგილზე.",
 
     "cat.eyebrow": "კატალოგი",
     "cat.h2": "ყველა პროდუქტი",
@@ -341,7 +342,8 @@ window.I18N = {
 
     "hero.h1b": "The city stands still,",
     "hero.h1c": "you keep moving",
-    "hero.lead": "From compact, budget-friendly models to high-power ones, from the most reliable makers: LEAPERKIM, NOSFET and KINGSONG. A 12-month warranty and service on site.",
+    "hero.lead": "A choice from compact to high-power models, only brands we ride ourselves: LEAPERKIM, NOSFET and KINGSONG.",
+    "hero.lead2": "A 12-month warranty and service on site.",
 
     "cat.eyebrow": "Catalogue",
     "cat.h2": "All products",

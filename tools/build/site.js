@@ -665,7 +665,8 @@
       var body =
         '<section class="hero" id="hero">\n<div class="wrap hero__in">\n<div class="hero__copy">\n' +
         '<h1><span class="hero__kicker">' + esc(L.t("home.kicker")) + "</span><em>" + esc(L.t("hero.h1b")) + "</em> <span>" + esc(L.t("hero.h1c")) + "</span></h1>\n" +
-        '<p class="lead">' + esc(L.t("hero.lead")) + "</p>\n</div>\n" +
+        '<p class="lead">' + esc(L.t("hero.lead")) + "</p>\n" +
+        '<p class="lead">' + esc(L.t("hero.lead2")) + "</p>\n</div>\n" +
         '<div class="flag">\n<div class="flag__stage" id="flagStage">' + slides +
         '<button class="flag__arrow flag__arrow--prev" data-flag-step="-1" aria-label="' + esc(L.t("flag.prev")) + '">‹</button>' +
         '<button class="flag__arrow flag__arrow--next" data-flag-step="1" aria-label="' + esc(L.t("flag.next")) + '">›</button>' +
