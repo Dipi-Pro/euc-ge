@@ -56,9 +56,9 @@ window.I18N = {
     "wa.hello": "გამარჯობა! მაინტერესებს ელექტრო მონობორბალი.",
     "wa.model": "გამარჯობა! მაინტერესებს {x}.",
 
-    "hero.h1b": "ქალაქი",
-    "hero.h1c": "დგას, შენ მოძრაობ",
-    "hero.lead": "ელექტრო მონობორბლები NOSFET-ის, LEAPERKIM-ის და KINGSONG-ისგან: კომპაქტური და ბიუჯეტური მოდელებიდან მაღალი სიმძლავრის მოდელებამდე. ფასები ლარში, 12 თვიანი გარანტია და სერვისი ადგილზე.",
+    "hero.h1b": "ქალაქი დგას,",
+    "hero.h1c": "შენ მოძრაობ",
+    "hero.lead": "კომპაქტური და ბიუჯეტური მოდელებიდან მაღალი სიმძლავრის მოდელებამდე ყველაზე საიმედო მწარმოებლებისგან: LEAPERKIM, NOSFET და KINGSONG. 12 თვიანი გარანტია და სერვისი ადგილზე.",
 
     "cat.eyebrow": "კატალოგი",
     "cat.h2": "ყველა პროდუქტი",
@@ -217,7 +217,7 @@ window.I18N = {
     "lang.en": "ENG",
     "crumbs.label": "ნავიგაცია",
 
-    "home.kicker": "ელექტრო მონობორბლები თბილისში",
+    "home.kicker": "ელექტრო მონობორბლები საქართველოში",
     "home.introEyebrow": "გზამკვლევი",
     "home.introH2": "რა არის ელექტრო მონობორბალი?",
     "home.introTitle": "რა არის ელექტრო მონობორბალი და როგორ ავირჩიო?",
@@ -339,9 +339,9 @@ window.I18N = {
     "wa.hello": "Hello! I'm interested in an electric unicycle.",
     "wa.model": "Hello! I'm interested in the {x}.",
 
-    "hero.h1b": "The city",
-    "hero.h1c": "stands still, you keep moving",
-    "hero.lead": "Electric unicycles from NOSFET, LEAPERKIM and KINGSONG, from compact, budget-friendly models to high-power ones. Prices in lari, a 12-month warranty and service on site.",
+    "hero.h1b": "The city stands still,",
+    "hero.h1c": "you keep moving",
+    "hero.lead": "From compact, budget-friendly models to high-power ones, from the most reliable makers: LEAPERKIM, NOSFET and KINGSONG. A 12-month warranty and service on site.",
 
     "cat.eyebrow": "Catalogue",
     "cat.h2": "All products",
@@ -496,7 +496,7 @@ window.I18N = {
     "lang.en": "ENG",
     "crumbs.label": "Breadcrumb",
 
-    "home.kicker": "Electric unicycles in Tbilisi",
+    "home.kicker": "Electric unicycles in Georgia",
     "home.introEyebrow": "Guide",
     "home.introH2": "What is an electric unicycle?",
     "home.introTitle": "What is an electric unicycle and how do I choose one?",
