@@ -665,8 +665,11 @@
       var body =
         '<section class="hero" id="hero">\n<div class="wrap hero__in">\n<div class="hero__copy">\n' +
         '<h1><span class="hero__kicker">' + esc(L.t("home.kicker")) + "</span><em>" + esc(L.t("hero.h1b")) + "</em> <span>" + esc(L.t("hero.h1c")) + "</span></h1>\n" +
-        '<p class="lead">' + esc(L.t("hero.lead")) + "</p>\n" +
-        '<p class="lead">' + esc(L.t("hero.lead2")) + "</p>\n</div>\n" +
+        /* ბრენდების სახელები მუქად (ტექსტში რაც წერია, ის გამოჩნდება) */
+        '<p class="lead hero__lead">' + esc(L.t("hero.lead")).replace(new RegExp("(" + BRANDS.map(function (b) { return b.name; }).join("|") + ")", "gi"), "<b>$1</b>") + "</p>\n" +
+        '<p class="lead hero__lead">' + esc(L.t("hero.lead2")) + "</p>\n" +
+        '<p class="hero__perks"><span>✓ ' + esc(L.t("hero.perk1")) + '</span><span class="hero__sep" aria-hidden="true">|</span><span>✓ ' +
+          esc(L.t("hero.perk2")) + "</span></p>\n</div>\n" +
         '<div class="flag">\n<div class="flag__stage" id="flagStage">' + slides +
         '<button class="flag__arrow flag__arrow--prev" data-flag-step="-1" aria-label="' + esc(L.t("flag.prev")) + '">‹</button>' +
         '<button class="flag__arrow flag__arrow--next" data-flag-step="1" aria-label="' + esc(L.t("flag.next")) + '">›</button>' +

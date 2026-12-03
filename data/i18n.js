@@ -58,8 +58,10 @@ window.I18N = {
 
     "hero.h1b": "ქალაქი დგას,",
     "hero.h1c": "შენ მოძრაობ",
-    "hero.lead": "კომპაქტურიდან - მაღალი სიმძლავრის მოდელებამდე არჩევანი, მხოლოდ ბრენდები, რომლებზეც თავადაც დავდივართ: LEAPERKIM, NOSFET და KINGSONG.",
-    "hero.lead2": "12 თვიანი გარანტია და სერვისი ადგილზე.",
+    "hero.lead": "ვყიდით მხოლოდ იმ ბრენდებს, რომლებსაც თავადაც ვმართავთ: Leaperkim, Nosfet და Kingsong.",
+    "hero.lead2": "კომპაქტური ქალაქის მოდელებიდან მაღალი სიმძლავრის ფლაგმანებამდე.",
+    "hero.perk1": "12-თვიანი გარანტია",
+    "hero.perk2": "სრული სერვისი ადგილზე",
 
     "cat.eyebrow": "კატალოგი",
     "cat.h2": "ყველა პროდუქტი",
@@ -342,8 +344,10 @@ window.I18N = {
 
     "hero.h1b": "The city stands still,",
     "hero.h1c": "you keep moving",
-    "hero.lead": "A choice from compact to high-power models, only brands we ride ourselves: LEAPERKIM, NOSFET and KINGSONG.",
-    "hero.lead2": "A 12-month warranty and service on site.",
+    "hero.lead": "We only sell the brands we ride ourselves: Leaperkim, Nosfet and Kingsong.",
+    "hero.lead2": "From compact city models to high-power flagships.",
+    "hero.perk1": "12-month warranty",
+    "hero.perk2": "Full service on site",
 
     "cat.eyebrow": "Catalogue",
     "cat.h2": "All products",
