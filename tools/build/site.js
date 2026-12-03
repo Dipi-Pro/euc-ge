@@ -1100,9 +1100,21 @@
        (ბატარეა, წონა, საბურავი) #zipiCalc-შია, რომ მოდელის არჩევისას ველები შეივსოს. */
     function calcPage(L) {
       var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.tools"), L.r.tools], [L.t("calc.h1")]];
+      /* მოდელები: მაღაზიის მონობორბლები (გვერდის ბმულით) + catalog.js-ის calcModels
+         (მხოლოდ კალკულატორისთვის, მაღაზიაში არ იყიდება). სიაში ბრენდებად დაჯგუფებული. */
       var data = byPrice.map(function (w) {
-        return { id: w.id, wh: w.specs.batteryWh, kg: w.specs.weightKg, range: w.specs.rangeKm, url: U.product(L.lang, w) };
-      });
+        return { id: w.id, brand: brandOf(w.brand).name, model: w.model, wh: w.specs.batteryWh, kg: w.specs.weightKg,
+          range: w.specs.rangeKm, url: U.product(L.lang, w) };
+      }).concat((C.calcModels || []).filter(function (x) { return x.id && x.wh && x.kg; }).map(function (x) {
+        return { id: x.id, brand: String(x.brand || "").toUpperCase(), model: x.model, wh: x.wh, kg: x.kg, range: x.range || null };
+      }));
+      var groups = [];
+      data.forEach(function (d) { if (groups.indexOf(d.brand) < 0) groups.push(d.brand); });
+      var options = groups.map(function (b) {
+        return '<optgroup label="' + esc(b) + '">' + data.filter(function (d) { return d.brand === b; })
+          .sort(function (a, c) { return a.wh - c.wh; })
+          .map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.brand + " " + d.model) + "</option>"; }).join("") + "</optgroup>";
+      }).join("");
       /* ყველა პარამეტრი სლაიდერია: სათაური, მნიშვნელობა მარჯვნივ, ქვემოთ სლაიდერი.
          labels: დისკრეტული მნიშვნელობების სახელები (მაგ. მართვის სტილი) */
       var slider = function (id, label, val, min, max, step, unit, labels) {
@@ -1123,7 +1135,7 @@
         '<form class="calc__form" onsubmit="return false">' +
           '<div class="cs"><div class="cs__top"><label for="cModel">' + esc(L.t("calc.model")) + "</label></div>" +
             '<select id="cModel"><option value="">' + esc(L.t("calc.modelOther")) + "</option>" +
-            byPrice.map(function (w) { return '<option value="' + w.id + '">' + esc(fullName(w)) + "</option>"; }).join("") + "</select></div>" +
+            options + "</select></div>" +
           slider("cWh", L.t("calc.battery"), 1500, 200, 5000, 20, "Wh") +
           slider("cWheel", L.t("calc.wheel"), 30, 10, 60, 0.5, L.t("unit.kg")) +
           slider("cRider", L.t("calc.rider"), 80, 30, 140, 1, L.t("unit.kg")) +

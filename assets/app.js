@@ -713,7 +713,7 @@
       f("cMaker").textContent = m && m.range ? fill(box.dataset.maker, { maxkm: m.range }) : "";
       f("cMaker").hidden = !m;
       var link = f("cLink"); link.innerHTML = "";
-      if (m) { var a = document.createElement("a"); a.href = m.url; a.textContent = box.dataset.modelLink + " →"; link.appendChild(a); }
+      if (m && m.url) { var a = document.createElement("a"); a.href = m.url; a.textContent = box.dataset.modelLink + " →"; link.appendChild(a); }
       /* იგივე პირობები სხვადასხვა საშუალო სიჩქარით */
       var tb = f("cTbl"); tb.innerHTML = "";
       [20, 30, 40, 50, 60, 70, 80].forEach(function (s) {
