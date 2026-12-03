@@ -268,18 +268,46 @@
     root._gal = g;
     return g;
   }
-  function showPhoto(g, i) {
+  /* ფოტოს შეცვლა გასრიალებით: ძველი ფოტო გადის, ახალი შემოდის მიმართულებით
+     (dir: 1 = შემდეგი, მარჯვნიდან; -1 = წინა, მარცხნიდან). ასლი (ghost) მხოლოდ ანიმაციისთვისაა. */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function slideImg(img, src, dir) {
+    if (!img) return;
+    if (!dir || reduceMotion || !img.parentNode || img.getAttribute("src") === src) {
+      img.removeAttribute("srcset"); img.src = src; img.style.transform = ""; return;
+    }
+    var ghost = img.cloneNode(false);
+    ghost.removeAttribute("id");
+    ghost.className = img.className + " slide-ghost " + (dir > 0 ? "slide-out-l" : "slide-out-r");
+    ghost.style.cssText = "position:absolute;margin:0;left:" + img.offsetLeft + "px;top:" + img.offsetTop + "px;width:" + img.offsetWidth +
+      "px;height:" + img.offsetHeight + "px;--from:" + (img.style.transform || "translateX(0)");
+    img.parentNode.insertBefore(ghost, img.nextSibling);
+    var done = function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); };
+    ghost.addEventListener("animationend", done);
+    setTimeout(done, 700);
+    img.removeAttribute("srcset"); img.src = src; img.style.transform = "";
+    img.classList.remove("slide-in-l", "slide-in-r");
+    void img.offsetWidth; /* ანიმაციის თავიდან დაწყება */
+    img.classList.add(dir > 0 ? "slide-in-r" : "slide-in-l");
+  }
+  /* მეზობელი ფოტოების წინასწარი ჩატვირთვა, რომ გასრიალებისას ცარიელი არ ჩანდეს */
+  function preloadAround(g) {
+    var n = g.photos.length;
+    [1, -1].forEach(function (d) { var p = g.photos[(g.idx + d + n) % n]; if (p) { (new Image()).src = p.src; } });
+  }
+  function showPhoto(g, i, dir) {
     if (!g || !g.photos.length) return;
     var n = g.photos.length;
     g.idx = (i + n) % n;
-    if (g.img) { g.img.removeAttribute("srcset"); g.img.src = g.photos[g.idx].src; }
+    if (g.img) slideImg(g.img, g.photos[g.idx].src, dir);
     g.thumbs.forEach(function (b, k) { b.setAttribute("aria-current", String(k === g.idx)); });
     if (g.count) g.count.textContent = (g.idx + 1) + " / " + n;
     var v = $("#viewer");
     if (v && v.open && G === g) {
-      $("#viewerImg").src = g.photos[g.idx].full;
+      slideImg($("#viewerImg"), g.photos[g.idx].full, dir);
       $("#viewerCount").textContent = (g.idx + 1) + " / " + n;
     }
+    preloadAround(g);
   }
   function openView(g) {
     var v = $("#viewer");
@@ -299,11 +327,18 @@
       if (e.touches.length !== 1) { bx = null; return; }
       bx = e.touches[0].clientX; by = e.touches[0].clientY; bSwiped = false;
     }, { passive: true });
+    /* თითს მიჰყვება: ფოტო გადაადგილდება თითთან ერთად, ხელის აშვებისას გადადის ან ბრუნდება */
+    area.addEventListener("touchmove", function (e) {
+      if (bx === null || !g.img || reduceMotion) return;
+      var dx = e.touches[0].clientX - bx, dy = e.touches[0].clientY - by;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) g.img.style.transform = "translateX(" + Math.round(dx * 0.85) + "px)";
+    }, { passive: true });
     area.addEventListener("touchend", function (e) {
       if (bx === null) return;
       var dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by;
       bx = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { bSwiped = true; showPhoto(g, g.idx + (dx < 0 ? 1 : -1)); }
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { bSwiped = true; var d = dx < 0 ? 1 : -1; showPhoto(g, g.idx + d, d); }
+      else if (g.img) { g.img.style.transition = "transform 0.2s ease"; g.img.style.transform = ""; setTimeout(function () { g.img.style.transition = ""; }, 220); }
     }, { passive: true });
     area.addEventListener("click", function (e) {
       if (!bSwiped) return;
@@ -316,8 +351,8 @@
     if (!v) return;
     v.addEventListener("keydown", function (e) {
       if (!G) return;
-      if (e.key === "ArrowRight") { showPhoto(G, G.idx + 1); e.preventDefault(); }
-      if (e.key === "ArrowLeft") { showPhoto(G, G.idx - 1); e.preventDefault(); }
+      if (e.key === "ArrowRight") { showPhoto(G, G.idx + 1, 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { showPhoto(G, G.idx - 1, -1); e.preventDefault(); }
     });
     var stage = $("#viewerStage"), x0 = null, y0 = null, swiped = false;
     stage.addEventListener("click", function (e) { if (e.target === stage && !swiped) v.close(); });
@@ -326,7 +361,7 @@
       if (x0 === null || !G) return;
       var dx = e.clientX - x0, dy = e.clientY - y0;
       x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; showPhoto(G, G.idx + (dx < 0 ? 1 : -1)); }
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; showPhoto(G, G.idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
     });
     stage.addEventListener("pointercancel", function () { x0 = null; });
   }
@@ -720,10 +755,10 @@
     if ((el = hit("[data-flag-step]"))) { showFlag(flagIdx + Number(el.dataset.flagStep)); autoFlag(false); return; }
     if ((el = hit("[data-flag]"))) { showFlag(Number(el.dataset.flag)); autoFlag(true); return; }
     if ((el = hit("[data-theme-set]"))) { setTheme(el.dataset.themeSet); return; }
-    if ((el = hit("[data-thumb]"))) { showPhoto(galOf(el), Number(el.dataset.thumb)); return; }
+    if ((el = hit("[data-thumb]"))) { var tg = galOf(el), tk = Number(el.dataset.thumb); if (tg) showPhoto(tg, tk, tk === tg.idx ? 0 : tk > tg.idx ? 1 : -1); return; }
     if ((el = hit("[data-view-open]"))) { openView(galOf(el)); return; }
-    if ((el = hit("[data-view-step]"))) { if (G) showPhoto(G, G.idx + Number(el.dataset.viewStep)); return; }
-    if ((el = hit("[data-photo-step]"))) { var pg = galOf(el); if (pg) showPhoto(pg, pg.idx + Number(el.dataset.photoStep)); return; }
+    if ((el = hit("[data-view-step]"))) { if (G) showPhoto(G, G.idx + Number(el.dataset.viewStep), Number(el.dataset.viewStep)); return; }
+    if ((el = hit("[data-photo-step]"))) { var pg = galOf(el); if (pg) showPhoto(pg, pg.idx + Number(el.dataset.photoStep), Number(el.dataset.photoStep)); return; }
     if ((el = hit("[data-share]"))) { e.preventDefault(); share(el); return; }
     if ((el = hit("[data-fav]"))) { e.preventDefault(); favToggle(el); return; }
     if ((el = hit("[data-fav-open]"))) { favOpen(el); return; }

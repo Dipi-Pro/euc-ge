@@ -1157,3 +1157,16 @@ a.tile { color: inherit; }
   .tool__ico { width: 60px; height: 60px; font-size: 1.9rem; }
   .tool__cta { align-self: stretch; text-align: center; }
 }
+/* --- ფოტოების გასრიალება (ბარათი, პროდუქტის გვერდი, სრული ეკრანი) ----------------- */
+@keyframes slideInR { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes slideInL { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes slideOutL { from { transform: var(--from, none); opacity: 1; } to { transform: translateX(-100%); opacity: 0.3; } }
+@keyframes slideOutR { from { transform: var(--from, none); opacity: 1; } to { transform: translateX(100%); opacity: 0.3; } }
+.slide-in-r { animation: slideInR 0.34s cubic-bezier(0.22, 0.8, 0.25, 1); }
+.slide-in-l { animation: slideInL 0.34s cubic-bezier(0.22, 0.8, 0.25, 1); }
+.slide-ghost { pointer-events: none; z-index: 0; }
+.slide-out-l { animation: slideOutL 0.34s cubic-bezier(0.22, 0.8, 0.25, 1) forwards; }
+.slide-out-r { animation: slideOutR 0.34s cubic-bezier(0.22, 0.8, 0.25, 1) forwards; }
+.viewer__stage { overflow: hidden; }
+.sheet__zoom, .xgal__link { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .slide-in-r, .slide-in-l, .slide-out-l, .slide-out-r { animation: none; } }
