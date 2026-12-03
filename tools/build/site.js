@@ -1124,8 +1124,8 @@
           '<div class="cs"><div class="cs__top"><label for="cModel">' + esc(L.t("calc.model")) + "</label></div>" +
             '<select id="cModel"><option value="">' + esc(L.t("calc.modelOther")) + "</option>" +
             byPrice.map(function (w) { return '<option value="' + w.id + '">' + esc(fullName(w)) + "</option>"; }).join("") + "</select></div>" +
-          slider("cWh", L.t("calc.battery"), 1500, 100, 6000, 10, "Wh") +
-          slider("cWheel", L.t("calc.wheel"), 30, 8, 60, 0.5, L.t("unit.kg")) +
+          slider("cWh", L.t("calc.battery"), 1500, 200, 5000, 10, "Wh") +
+          slider("cWheel", L.t("calc.wheel"), 30, 10, 60, 0.5, L.t("unit.kg")) +
           slider("cRider", L.t("calc.rider"), 80, 30, 140, 1, L.t("unit.kg")) +
           slider("cSpeed", L.t("calc.speed"), 30, 20, 90, 1, L.t("unit.kmh")) +
           slider("cTemp", L.t("calc.temp"), 20, -20, 40, 1, "°C") +
