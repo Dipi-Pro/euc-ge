@@ -1122,7 +1122,7 @@
           '<table class="calc__tbl"><tbody id="cTbl"></tbody></table>' +
           '<p class="calc__link" id="cLink"></p>' +
         "</div>\n</div>\n" +
-        '<details class="calc__how"><summary>' + esc(L.t("calc.howH")) + "</summary><p>" + esc(L.t("calc.how1")) + "</p><p>" + esc(L.t("calc.how2")) +
+        '<details class="calc__how"><summary>' + esc(L.t("calc.howH")) + "</summary><p>" + esc(L.t("calc.howSpeed")) + "</p><p>" + esc(L.t("calc.how1")) +
           "</p><p>" + esc(L.t("calc.how3")) + "</p></details>\n" +
         '<script type="application/json" id="zipiCalc">' + json(data).replace(/</g, "\\u003c") + "</script>\n" +
         "</div>\n</section>\n";
