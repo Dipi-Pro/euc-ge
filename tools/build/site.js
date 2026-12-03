@@ -1146,7 +1146,7 @@
           slider("cSpeed", L.t("calc.speed"), 30, 20, 90, 1, L.t("unit.kmh")) +
           slider("cTemp", L.t("calc.temp"), 20, -20, 40, 1, "°C") +
           slider("cPsi", L.t("calc.pressure"), 35, 15, 50, 1, "psi") +
-          slider("cTire", L.t("calc.tire"), 0, 0, 2, 1, "", [L.t("calc.tireCity"), L.t("calc.tireHybrid"), L.t("calc.tireOff")]) +
+          slider("cTire", L.t("calc.tire"), 0, 0, 1, 1, "", [L.t("calc.tireCity"), L.t("calc.tireHybrid")]) +
           slider("cStyle", L.t("calc.style"), 1, 0, 2, 1, "", [L.t("calc.styleSteady"), L.t("calc.styleAvg"), L.t("calc.styleAggr")]) +
         "</form>\n" +
         '<div class="calc__out" aria-live="polite">' +

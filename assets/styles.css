@@ -1182,7 +1182,7 @@ a.tile { color: inherit; }
 }
 /* მთავარი გვერდის ზედა ტექსტი: ბრენდები მუქად, უპირატესობები ერთ ხაზზე */
 .hero__lead { margin: 0; }
-.hero__lead b { color: var(--ink); font-weight: 800; }
+.hero__lead b { color: inherit; font-weight: 800; }
 .hero__perks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 0; font-weight: 700; color: var(--ink); }
 .hero__perks span:not(.hero__sep) { white-space: nowrap; }
 .hero__sep { color: var(--muted); font-weight: 400; }

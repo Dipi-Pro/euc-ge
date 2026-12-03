@@ -58,10 +58,10 @@ window.I18N = {
 
     "hero.h1b": "ქალაქი დგას,",
     "hero.h1c": "შენ მოძრაობ",
-    "hero.lead": "ვყიდით მხოლოდ იმ ბრენდებს, რომლებსაც თავადაც ვმართავთ: Leaperkim, Nosfet და Kingsong.",
+    "hero.lead": "ვყიდით მხოლოდ იმ ბრენდებს, რომლებსაც თავად ვმართავთ: Leaperkim, Nosfet და Kingsong.",
     "hero.lead2": "კომპაქტური ქალაქის მოდელებიდან მაღალი სიმძლავრის ფლაგმანებამდე.",
     "hero.perk1": "12-თვიანი გარანტია",
-    "hero.perk2": "სრული სერვისი ადგილზე",
+    "hero.perk2": "სრული სერვისი თბილისში",
 
     "cat.eyebrow": "კატალოგი",
     "cat.h2": "ყველა პროდუქტი",
@@ -85,7 +85,6 @@ window.I18N = {
     "calc.styleAvg": "საშუალო",
     "calc.styleAggr": "აგრესიული",
     "calc.tire": "საბურავის ტიპი",
-    "calc.tireOff": "უგზოობის",
     "calc.tireCity": "ქალაქის",
     "calc.tireHybrid": "ჰიბრიდული",
     "calc.pressure": "საბურავის წნევა",
@@ -347,7 +346,7 @@ window.I18N = {
     "hero.lead": "We only sell the brands we ride ourselves: Leaperkim, Nosfet and Kingsong.",
     "hero.lead2": "From compact city models to high-power flagships.",
     "hero.perk1": "12-month warranty",
-    "hero.perk2": "Full service on site",
+    "hero.perk2": "Full service in Tbilisi",
 
     "cat.eyebrow": "Catalogue",
     "cat.h2": "All products",
@@ -371,7 +370,6 @@ window.I18N = {
     "calc.styleAvg": "Moderate",
     "calc.styleAggr": "Aggressive",
     "calc.tire": "Tyre type",
-    "calc.tireOff": "Off-road",
     "calc.tireCity": "City",
     "calc.tireHybrid": "Hybrid",
     "calc.pressure": "Tyre pressure",
