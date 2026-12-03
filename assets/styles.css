@@ -1104,3 +1104,56 @@ a.tile { color: inherit; }
   .nav > a, .nav__drop > a { font-size: 0.86rem; }
   .logo__sub { display: none; }
 }
+/* --- ინსტრუმენტები: აპლიკაციის ფილის სტილი (არა სტატიის ბარათი) ---------------- */
+.tools { display: grid; gap: 18px; margin-top: 10px; }
+.tool {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(240px, 340px); gap: clamp(16px, 3vw, 32px); align-items: center;
+  padding: clamp(18px, 3vw, 30px); border-radius: var(--r); color: var(--ink); text-decoration: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--card)) 0%, var(--card) 55%);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.tool:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--accent); }
+.tool__ico {
+  align-self: start; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px;
+  background: var(--accent); color: #fff; font-size: 2.3rem; box-shadow: 0 10px 30px -10px var(--accent);
+}
+.tool__ico .ico { stroke-width: 1.8; }
+.tool__body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tool__tag {
+  align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.tool__h { font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 800; line-height: 1.2; }
+.tool__p { color: var(--ink-2); line-height: 1.6; }
+.tool__feats { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--ink-2); }
+.tool__feats span { white-space: normal; }
+.tool__cta { align-self: flex-start; margin-top: 6px; background: var(--accent); border-color: var(--accent); color: #fff; }
+.tool:hover .tool__cta { filter: brightness(1.08); }
+/* ინტერფეისის მინი-გამოსახულება: სლაიდერები და შედეგი */
+.tool__demo {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: var(--r-sm);
+  background: var(--ground-2); border: 1px solid var(--line); pointer-events: none;
+}
+.tool__row { display: flex; flex-direction: column; gap: 6px; }
+.tool__rl { display: flex; justify-content: space-between; gap: 8px; font-size: 0.74rem; color: var(--muted); }
+.tool__rl b { color: var(--ink); font-family: var(--lat); }
+.tool__track { position: relative; height: 5px; border-radius: 999px; background: var(--line-2); }
+.tool__track span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--accent); }
+.tool__track span::after {
+  content: ""; position: absolute; right: -7px; top: -5px; width: 15px; height: 15px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--accent); box-sizing: border-box;
+}
+.tool__res { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--line); }
+.tool__res small { font-size: 0.74rem; color: var(--muted); }
+.tool__res b { font: 800 1.8rem/1 var(--lat); color: var(--accent); }
+.tool__res em { font-style: normal; font-size: 0.9rem; color: var(--ink); }
+@media (max-width: 900px) {
+  .tool { grid-template-columns: auto minmax(0, 1fr); }
+  .tool__demo { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .tool { grid-template-columns: 1fr; }
+  .tool__ico { width: 60px; height: 60px; font-size: 1.9rem; }
+  .tool__cta { align-self: stretch; text-align: center; }
+}

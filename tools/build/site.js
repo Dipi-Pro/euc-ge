@@ -1055,14 +1055,34 @@
     /* --- ინსტრუმენტები: გარბენის კალკულატორი (და მომავალში სხვა ხელსაწყოები) --- */
     function toolsPage(L) {
       var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.tools")]];
-      var tools = [[L.r.calc, L.t("calc.h1"), L.t("tools.calcDesc")]];
+      /* ინსტრუმენტის ბარათი: აპლიკაციის ფილას ჰგავს (დიდი ხატულა, "ინსტრუმენტი" ნიშანი,
+         ინტერფეისის მინი-გამოსახულება და "გამოთვალე" ღილაკი), რომ სტატიად არ აღიქმებოდეს */
+      var demoRow = function (label, val, pct) {
+        return '<span class="tool__row"><span class="tool__rl"><span>' + esc(label) + "</span><b>" + esc(val) + "</b></span>" +
+          '<span class="tool__track"><span style="width:' + pct + '%"></span></span></span>';
+      };
+      var tools = [{
+        url: L.r.calc, icon: "calc", title: L.t("calc.h1"), desc: L.t("tools.calcDesc"), cta: L.t("tools.calcCta"),
+        feats: [L.t("tools.calcF1"), L.t("tools.calcF2"), L.t("tools.calcF3")],
+        demo: '<span class="tool__demo" aria-hidden="true">' +
+          demoRow(L.t("calc.speed"), "30 " + L.t("unit.kmh"), 18) +
+          demoRow(L.t("calc.rider"), "80 " + L.t("unit.kg"), 45) +
+          demoRow(L.t("calc.temp"), "20 °C", 67) +
+          '<span class="tool__res"><small>' + esc(L.t("calc.result")) + "</small><b>~105 <em>" + esc(L.t("unit.km")) + "</em></b></span></span>"
+      }];
       var body =
         '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
         '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("calc.eyebrow")) + "</p><h1>" + esc(L.t("nav.tools")) + "</h1>" +
         '<p class="lead">' + esc(L.t("tools.lead")) + "</p></div></div>\n" +
-        '<div class="tips-grid">' + tools.map(function (t, i) {
-          return '<a class="tip-card" href="' + t[0] + '"><h3>' + esc(t[1]) + "</h3><p>" +
-            esc(t[2]) + '</p><span class="tip-card__more">' + esc(L.t("tools.open")) + " →</span></a>";
+        '<div class="tools">' + tools.map(function (t) {
+          return '<a class="tool" href="' + t.url + '">' +
+            '<span class="tool__ico">' + icon(t.icon) + "</span>" +
+            '<span class="tool__body"><span class="tool__tag">' + esc(L.t("tools.tag")) + "</span>" +
+              '<span class="tool__h">' + esc(t.title) + "</span>" +
+              '<span class="tool__p">' + esc(t.desc) + "</span>" +
+              '<span class="tool__feats">' + t.feats.map(function (f) { return "<span>✓ " + esc(f) + "</span>"; }).join("") + "</span>" +
+              '<span class="btn tool__cta">' + esc(t.cta) + " →</span></span>" +
+            t.demo + "</a>";
         }).join("") + "</div>\n" +
         "</div>\n</section>\n";
       simple(L, "tools", cr, body, L.t("seo.tools.title"), L.t("seo.tools.desc"),
