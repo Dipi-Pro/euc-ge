@@ -1170,3 +1170,13 @@ a.tile { color: inherit; }
 .viewer__stage { overflow: hidden; }
 .sheet__zoom, .xgal__link { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .slide-in-r, .slide-in-l, .slide-out-l, .slide-out-r { animation: none; } }
+/* კალკულატორი: გაფრთხილება მწარმოებლის ციფრებზე (გამოკვეთილი) */
+.calc__warn {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: var(--r-xs); font-size: 0.84rem; line-height: 1.55; font-weight: 600;
+  color: var(--ink); background: color-mix(in srgb, var(--accent) 12%, transparent); border-left: 4px solid var(--accent);
+}
+.calc__warn--out { display: none; }
+@media (max-width: 900px) {
+  .calc__warn--in { display: none; }
+  .calc__warn--out { display: block; margin-top: 18px; }
+}

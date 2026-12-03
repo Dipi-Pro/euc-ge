@@ -1124,7 +1124,7 @@
           '<div class="cs"><div class="cs__top"><label for="cModel">' + esc(L.t("calc.model")) + "</label></div>" +
             '<select id="cModel"><option value="">' + esc(L.t("calc.modelOther")) + "</option>" +
             byPrice.map(function (w) { return '<option value="' + w.id + '">' + esc(fullName(w)) + "</option>"; }).join("") + "</select></div>" +
-          slider("cWh", L.t("calc.battery"), 1500, 200, 5000, 10, "Wh") +
+          slider("cWh", L.t("calc.battery"), 1500, 200, 5000, 20, "Wh") +
           slider("cWheel", L.t("calc.wheel"), 30, 10, 60, 0.5, L.t("unit.kg")) +
           slider("cRider", L.t("calc.rider"), 80, 30, 140, 1, L.t("unit.kg")) +
           slider("cSpeed", L.t("calc.speed"), 30, 20, 90, 1, L.t("unit.kmh")) +
@@ -1137,11 +1137,14 @@
           '<p class="calc__lbl">' + esc(L.t("calc.result")) + "</p>" +
           '<div class="calc__km"><span>~</span><b id="cOut">0</b> <em>' + esc(L.t("unit.km")) + "</em></div>" +
           '<p class="calc__note">' + esc(L.t("calc.note")) + "</p>" +
+          /* გაფრთხილება მწარმოებლების გაზვიადებულ ციფრებზე (ტელეფონზე ფორმის ქვეშ ჩანს, იხ. calc__warn--out) */
+          '<p class="calc__warn calc__warn--in">' + esc(L.t("calc.noteMfr")) + "</p>" +
           '<p class="calc__sub" id="cUse"></p>' +
           '<p class="calc__sub" id="cMaker"></p>' +
           '<table class="calc__tbl"><tbody id="cTbl"></tbody></table>' +
           '<p class="calc__link" id="cLink"></p>' +
         "</div>\n</div>\n" +
+        '<p class="calc__warn calc__warn--out">' + esc(L.t("calc.noteMfr")) + "</p>\n" +
         '<details class="calc__how"><summary>' + esc(L.t("calc.howH")) + "</summary><p>" + esc(L.t("calc.howSpeed")) + "</p><p>" + esc(L.t("calc.how1")) +
           "</p><p>" + esc(L.t("calc.how3")) + "</p></details>\n" +
         '<script type="application/json" id="zipiCalc">' + json(data).replace(/</g, "\\u003c") + "</script>\n" +
