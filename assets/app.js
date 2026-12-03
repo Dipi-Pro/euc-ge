@@ -602,6 +602,114 @@
     else if (e.key === "/" && !typing) { e.preventDefault(); searchOpen(btn); }
   });
 
+  /* --- გარბენის კალკულატორი (/kalkulatori/) ------------------------------------
+     ენერგია კილომეტრზე = (გორვის + ჰაერის წინააღმდეგობა) / ძრავის ქ.მ.კ. + ძრავის და
+     ელექტრონიკის მუდმივი დანაკარგი კილომეტრზე, გამრავლებული მართვის სტილზე, რაიდერის
+     და მონობორბლის წონაზე და საბურავის წნევაზე. გამოსაყენებელი ენერგია = ბატარეა × 90%
+     × ტემპერატურის კოეფიციენტი. "საშუალო სიჩქარე" = მგზავრობის საშუალო გაჩერებების ჩათვლით.
+
+     კოეფიციენტები მორგებულია (უმცირესი კვადრატებით) 11 რეალურ მგზავრობაზე, საშუალო ცდომილება
+     ~10%: InMotion V11 (ცივა, 14 და 23 კმ/სთ), Sherman L (ქალაქი, თბილისი-ბოლნისი), NOSFET Aeon
+     (65 და 95 კგ), LEAPERKIM Patton-S (65 და 97 კგ, ზამთარი), KingSong 16S (97 კგ, აგრესიული).
+     ჩვენი კატალოგის მოდელები ნახევრად მიბმულია მწარმოებლის მაქსიმუმზე (იხ. modelScale). */
+  var CRR = [0.013, 0.016, 0.02];       /* 0 = ქალაქის საბურავი, 1 = ჰიბრიდული, 2 = უგზოობის */
+  /* მშვიდი, საშუალო, აგრესიული. მშვიდი სტილი საშუალოზე მხოლოდ ~10%-ით ეკონომიურია
+     (რეალურ ქალაქურ სიარულში მეტი სხვაობა არ ჩანს); საშუალო = რეალურ მონაცემებზე მორგებული */
+  var STYLE = [1.14, 1.257, 1.307];
+  var IDEAL = { rider: 75, temp: 25, psi: 35, tire: 0, style: 0, kmh: 25 };
+  function rawWhKm(o, kmh) {
+    var v = kmh / 3.6, m = o.rider + o.wheel;
+    var rho = 1.225 * 288.15 / (o.temp + 273.15);                     /* ცივი ჰაერი უფრო მკვრივია */
+    var crr = CRR[o.tire] * Math.pow(35 / Math.max(10, o.psi), 0.6);  /* 35 psi = საბაზისო */
+    var roll = crr * m * 9.81;                                         /* ნიუტონი */
+    var air = 0.5 * rho * 0.2 * Math.pow(o.rider / 75, 0.67) * v * v;  /* რაიდერის ზომა წონასთან ერთად იზრდება */
+    var whKm = ((roll + air) / 3.6 / 0.8 + 9.76) * STYLE[o.style];     /* 9.76 Wh/კმ: ძრავის და ელექტრონიკის დანაკარგი */
+    whKm *= Math.pow(o.rider / 75, 0.15);                              /* რაიდერის წონა (75 კგ = საბაზისო) */
+    whKm *= Math.pow(Math.max(5, o.wheel) / 40, 0.25);                 /* მონობორბლის წონა: მძიმე = დიდი ძრავი, მეტი დანაკარგი */
+    whKm *= Math.pow(35 / Math.max(10, o.psi), 0.25);                  /* დაბალი წნევა: საბურავი იჭყლიტება, ბალანსი რთულია */
+    return whKm;
+  }
+  /* სიცივე: რეალურ მგზავრობებზე ეფექტი ზომიერია (0°C ≈ -8%, -10°C ≈ -12%), რადგან ბატარეა სიარულისას თბება */
+  function coldFactor(t) { return t >= 20 ? 1 : Math.max(0.5, 1 - 0.004 * (20 - t)); }
+  /* მოდელის კოეფიციენტი: რეალურ მონაცემებზე მორგებული ფორმულა და მწარმოებლის მონაცემი "შუაზე":
+     მწარმოებლის იდეალურ პირობებში შედეგი მწარმოებლის მაქსიმუმისკენ ნახევარ გზას გადის */
+  function modelScale(m) {
+    if (!m || !m.range || !m.wh || !m.kg) return 1;
+    var ideal = { wheel: m.kg, rider: IDEAL.rider, temp: IDEAL.temp, psi: IDEAL.psi, tire: IDEAL.tire, style: IDEAL.style };
+    /* საბაზისო შედარება "სუფთა" ხარჯით (სტილის კოეფიციენტის გარეშე), რომ მშვიდი სტილის
+       შესწორებამ საშუალო და აგრესიული სტილის შედეგები არ შეცვალოს */
+    var s = (m.wh * 0.9 * coldFactor(IDEAL.temp) / m.range) / (rawWhKm(ideal, IDEAL.kmh) / STYLE[IDEAL.style]);
+    return Math.min(1.3, Math.max(0.7, Math.sqrt(s)));
+  }
+  function calcRange(o, kmh, scale) {
+    var whKm = rawWhKm(o, kmh) * (scale || 1);
+    var energy = o.wh * 0.9 * coldFactor(o.temp);
+    return { km: energy / whKm, whKm: whKm, energy: energy };
+  }
+
+  function initCalc() {
+    var box = $("#calc"), data = $("#zipiCalc");
+    if (!box || !data) return;
+    var models = []; try { models = JSON.parse(data.textContent); } catch (e) {}
+    var f = function (id) { return document.getElementById(id); };
+    var ids = ["cWh", "cWheel", "cRider", "cSpeed", "cTemp", "cPsi", "cTire", "cStyle"];
+    var val = function (id) { return parseFloat(f(id).value); };
+    var fmt = function (n) { return String(Math.round(n)); };
+    var exactWh = null;
+    /* სლაიდერის მნიშვნელობა მარჯვნივ: რიცხვი ერთეულით ან დასახელება; შევსებული ნაწილი ფერადია */
+    function show(id) {
+      var r = f(id), o = f(id + "O"), labels = r.dataset.labels;
+      var txt = labels ? labels.split("|")[+r.value] : (id === "cWh" && exactWh ? exactWh : r.value) + " " + (r.dataset.unit || "");
+      if (id === "cPsi") txt += " · " + (r.value * 0.0689).toFixed(1) + " bar";
+      o.textContent = txt.trim();
+      r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%");
+      /* დისკრეტული სლაიდერი: არჩეული წარწერა ფერადია */
+      if (labels) $$(".cs__ends span", r.parentNode).forEach(function (s, i) { s.classList.toggle("on", i === +r.value); });
+    }
+    function run() {
+      ids.forEach(show);
+      var o = { wh: exactWh || val("cWh"), wheel: val("cWheel"), rider: val("cRider"), temp: val("cTemp"),
+        psi: val("cPsi"), tire: +f("cTire").value, style: +f("cStyle").value };
+      /* არჩეული მოდელი: გარბენი მის მწარმოებლის მონაცემზეა მიბმული */
+      var m = models.filter(function (x) { return x.id === f("cModel").value; })[0], sc = modelScale(m);
+      var speed = val("cSpeed"), r = calcRange(o, speed, sc);
+      f("cOut").textContent = fmt(r.km);
+      f("cUse").textContent = fill(box.dataset.use, { wh: r.whKm.toFixed(1), e: fmt(r.energy) });
+      f("cMaker").textContent = m && m.range ? fill(box.dataset.maker, { maxkm: m.range }) : "";
+      f("cMaker").hidden = !m;
+      var link = f("cLink"); link.innerHTML = "";
+      if (m) { var a = document.createElement("a"); a.href = m.url; a.textContent = box.dataset.modelLink + " →"; link.appendChild(a); }
+      /* იგივე პირობები სხვადასხვა საშუალო სიჩქარით */
+      var tb = f("cTbl"); tb.innerHTML = "";
+      [20, 30, 40, 50, 60, 70, 80].forEach(function (s) {
+        var tr = document.createElement("tr");
+        if (Math.abs(s - speed) < 5) tr.className = "calc__cur";
+        var th = document.createElement("th"); th.textContent = s + " " + box.dataset.kmh;
+        var td = document.createElement("td"); td.textContent = "~" + fmt(calcRange(o, s, sc).km) + " " + box.dataset.km;
+        tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
+      });
+    }
+    function pick(id) {
+      var m = models.filter(function (x) { return x.id === id; })[0];
+      if (!m) return;
+      if (m.wh) { f("cWh").value = m.wh; exactWh = m.wh; }
+      if (m.kg) f("cWheel").value = m.kg;
+    }
+    ids.forEach(function (id) { f(id).addEventListener("input", run); });
+    /* წარწერაზე დაჭერა სლაიდერს იმ მნიშვნელობაზე აყენებს (ტელეფონზე მოსახერხებელია) */
+    $$(".cs__ends", box).forEach(function (ends) {
+      var r = ends.parentNode.querySelector("input[type=range]");
+      $$("span", ends).forEach(function (s, i) { s.addEventListener("click", function () { r.value = i; run(); }); });
+    });
+    /* სლაიდერი 10 Wh-ით მოძრაობს; არჩეული მოდელის ზუსტი ტევადობა (მაგ. 2664) რჩება, სანამ სლაიდერს არ შეეხები */
+    f("cWh").addEventListener("input", function () { exactWh = null; run(); });
+    f("cModel").addEventListener("change", function () { exactWh = null; pick(this.value); run(); });
+    /* ?m=<მოდელი>: მოდელის გვერდიდან მოსვლისას ის უკვე არჩეულია */
+    var q = /[?&]m=([a-z0-9-]+)/.exec(location.search);
+    if (q && models.some(function (x) { return x.id === q[1]; })) { f("cModel").value = q[1]; pick(q[1]); }
+    run();
+  }
+
   /* --- მოვლენები: ერთი listener მთელ დოკუმენტზე -------------------------- */
   document.addEventListener("click", function (e) {
     var hit = function (sel) { return e.target.closest(sel); };
@@ -663,6 +771,7 @@
     initSort();
     initSubcats();
     initGallery();
+    initCalc();
     favSync();
   }
 

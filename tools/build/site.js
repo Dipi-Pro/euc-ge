@@ -19,12 +19,12 @@
   var ROUTES = {
     ka: {
       home: "/", wheels: "/monoborblebi/", service: "/servisi/", about: "/chven-shesakheb/",
-      contact: "/kontakti/", tips: "/rchevebi/", guide: "/ra-aris-monoborbali/",
+      contact: "/kontakti/", tips: "/rchevebi/", guide: "/ra-aris-monoborbali/", calc: "/kalkulatori/", tools: "/instrumentebi/",
       cats: { parts: "/natsilebi/", accessories: "/aksesuarebi/", protection: "/damtsavebi/", print3d: "/3d-bechdva/" }
     },
     en: {
       home: "/en/", wheels: "/en/electric-unicycles/", service: "/en/service/", about: "/en/about/",
-      contact: "/en/contact/", tips: "/en/tips/", guide: "/en/what-is-an-electric-unicycle/",
+      contact: "/en/contact/", tips: "/en/tips/", guide: "/en/what-is-an-electric-unicycle/", calc: "/en/range-calculator/", tools: "/en/tools/",
       cats: { parts: "/en/parts/", accessories: "/en/accessories/", protection: "/en/protective-gear/", print3d: "/en/3d-printing/" }
     }
   };
@@ -58,9 +58,11 @@
     wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0-5.4 5.9L3.5 16l4.5 4.5 5.6-5.6a4.5 4.5 0 0 0 5.9-5.4l-2.8 2.8-3.2-.8-.8-3.2z"/>',
     bag: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
     shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/>',
-    cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'
+    cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    /* კალკულატორი: გარბენის კალკულატორი */
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'
   };
-  var ICON_OF = { wheels: "wheel", parts: "wrench", accessories: "bag", protection: "shield", print3d: "cube" };
+  var ICON_OF = { wheels: "wheel", parts: "wrench", accessories: "bag", protection: "shield", print3d: "cube", calc: "calc" };
   function icon(id) {
     var p = ICON_PATHS[ICON_OF[id]];
     return p ? '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
@@ -227,7 +229,13 @@
         return '<a href="' + href + '"' + (cur === key ? ' aria-current="page"' : "") + ">" + esc(L.t("nav." + key)) + "</a>";
       };
       var wheels = navNode(r.wheels, L.t("cat.wheels"),
-        BRANDS.map(function (b) { return navLink(U.brand(L.lang, b), b.name); }).join(""), icon("wheels"));
+        /* ბრენდზე მაუსის მიტანისას იშლება მისი მოდელები (ფასის მიხედვით) */
+        BRANDS.map(function (b) {
+          var models = byPrice.filter(function (w) { return w.brand === b.id; });
+          return models.length
+            ? navNode(U.brand(L.lang, b), b.name, models.map(function (w) { return navLink(U.product(L.lang, w), w.model); }).join(""))
+            : navLink(U.brand(L.lang, b), b.name);
+        }).join(""), icon("wheels"));
       var menu = wheels + TREE.map(function (n) { return navTree(L, n, [n.id]); }).join("");
       var langLink = function (lg, href) {
         return '<a href="' + href + '" hreflang="' + lg + '" lang="' + lg + '"' + (lg === L.lang ? ' aria-current="true"' : "") + ">" +
@@ -248,8 +256,12 @@
         '<div class="nav__menu" id="navCats">' + menu + "</div></div>\n" +
         "      " + item("service", r.service) + "\n" +
         "      " + item("tips", r.tips) + "\n" +
+        /* ინსტრუმენტები: მაუსის მიტანისას იშლება ქვემენიუ (როგორც "კატალოგი") */
+        '      <div class="nav__drop">' +
+        '<a href="' + r.tools + '" aria-haspopup="true"' + (cur === "tools" ? ' aria-current="page"' : "") + ">" + esc(L.t("nav.tools")) + "</a>" +
+        '<button class="nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="navTools" aria-label="' + esc(L.t("nav.tools")) + '">▾</button>' +
+        '<div class="nav__menu" id="navTools">' + navLink(r.calc, L.t("calc.h1"), false, icon("calc")) + "</div></div>\n" +
         "      " + item("about", r.about) + "\n" +
-        "      " + item("contact", r.contact) + "\n" +
         "    </nav>\n" +
         /* ძებნა: ფანჯარას და ძებნას app.js აკეთებს, ტექსტები აქედან იღებს */
         '    <button class="top__search" type="button" data-search-open data-index="/assets/search-' + L.lang + ".json?v=" + (VER.js || "1") +
@@ -266,7 +278,6 @@
         '    <div class="seg seg--theme" aria-label="' + esc(L.t("theme.label")) + '">' +
         '<button data-theme-set="light" aria-pressed="false" title="' + esc(L.t("theme.light")) + '">☀</button>' +
         '<button data-theme-set="dark" aria-pressed="false" title="' + esc(L.t("theme.dark")) + '">☾</button></div>\n' +
-        "    " + waLink(L, null, "btn btn--sm", esc(L.t("cta.waShort"))) + "\n" +
         "  </div>\n</header>\n"
       );
     }
@@ -288,8 +299,8 @@
           byPrice.map(function (w) { return li(U.product(L.lang, w), fullName(w), true); }).join("") +
         "</ul></div>\n" +
         '      <div><h2 class="foot__h">' + esc(L.t("foot.shop")) + "</h2><ul>" +
-          li(r.service, L.t("svc.eyebrow")) + li(r.guide, L.t("nav.guide")) + li(r.tips, L.t("nav.tips")) +
-          li(r.about, L.t("nav.about")) + li(r.contact, L.t("nav.contact")) +
+          li(r.service, L.t("svc.eyebrow")) + li(r.guide, L.t("nav.guide")) + li(r.tips, L.t("nav.tips")) + li(r.calc, L.t("calc.h1")) +
+          li(r.about, L.t("nav.about")) + li(r.about + "#contact", L.t("nav.contact")) +
         "</ul></div>\n" +
         '      <div><h2 class="foot__h">' + esc(L.t("foot.contact")) + "</h2><ul>" +
           '<li><a class="num" href="tel:' + PHONE + '">' + phoneShow + "</a></li>" +
@@ -811,6 +822,7 @@
           '<h2 class="sheet__h">' + esc(L.t("sheet.specs")) + "</h2>" +
           '<table class="table"><tbody>' + table + "</tbody></table>" +
           '<p class="note">' + esc(L.t("sheet.note")) + "</p>" +
+          '<a class="btn btn--ghost calc-link" href="' + L.r.calc + '?m=' + w.id + '">' + esc(L.t("calc.cta")) + " →</a>" +
         "</div>\n</div>\n</article>\n" +
         '<section class="others"><h2>' + esc(L.t("product.others")) + "</h2>" +
         '<div class="grid">' + others.map(function (x) { return card(L, x, "h3"); }).join("") + "</div></section>\n" +
@@ -1025,35 +1037,98 @@
         '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
         '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("about.eyebrow")) + "</p><h1>" + esc(L.t("about.h2")) + "</h1>" +
         '<p class="lead">' + esc(L.t("about.p1")) + "</p></div></div>\n" +
-        "<h2 class=\"sub-h\">" + esc(L.t("about.brandsH2")) + "</h2>\n" +
-        '<div class="bento">' + tiles + "</div>\n" +
-        '<div class="panel cta-panel">' + contactButtons(L) + "</div>\n" +
-        "</div>\n</section>\n";
-      simple(L, "about", cr, body, L.t("seo.about.title"), L.t("seo.about.desc"),
-        [{ "@type": "AboutPage", name: L.t("about.h2"), url: abs(L.r.about), about: { "@id": SITE + "/#store" } }]);
-    }
-
-    /* --- კონტაქტი ----------------------------------------------------------- */
-    function contactPage(L) {
-      var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.contact")]];
-      var body =
-        '<section class="sec page">\n<div class="wrap narrow">\n' + crumbs(L, cr) + "\n" +
-        '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("contact.eyebrow")) + "</p><h1>" + esc(L.t("contact.h1")) + "</h1>" +
-        '<p class="lead">' + esc(L.t("contact.lead")) + "</p></div></div>\n" +
-        '<div class="panel" id="contact"><dl class="facts">' +
+        /* კონტაქტი ამავე გვერდზეა (#contact); ძველი /kontakti/ აქ გადამისამართდება */
+        '<h2 class="sub-h" id="contact">' + esc(L.t("contact.h1")) + "</h2>\n" +
+        '<p class="lead">' + esc(L.t("contact.lead")) + "</p>\n" +
+        '<div class="panel about-contact"><dl class="facts">' +
         '<div class="fact"><dt>' + esc(L.t("contact.phone")) + '</dt><dd class="num"><a href="tel:' + PHONE + '">' + phoneShow + "</a></dd></div>" +
         '<div class="fact"><dt>' + esc(L.t("contact.address")) + "</dt><dd>" + esc(L.t("contact.addressValue")) + "</dd></div>" +
         '<div class="fact"><dt>' + esc(L.t("contact.hours")) + '</dt><dd class="num">' + HOURS + "</dd></div>" +
         "</dl>" + contactButtons(L) + "</div>\n" +
+        "<h2 class=\"sub-h\">" + esc(L.t("about.brandsH2")) + "</h2>\n" +
+        '<div class="bento">' + tiles + "</div>\n" +
         "</div>\n</section>\n";
-      simple(L, "contact", cr, body, L.t("seo.contact.title"), L.t("seo.contact.desc", { hours: HOURS }),
-        [{ "@type": "ContactPage", name: L.t("contact.h1"), url: abs(L.r.contact), about: { "@id": SITE + "/#store" } }]);
+      simple(L, "about", cr, body, L.t("seo.about.title"), L.t("seo.about.desc") + " " + L.t("seo.contact.desc", { hours: HOURS }),
+        [{ "@type": ["AboutPage", "ContactPage"], name: L.t("about.h2"), url: abs(L.r.about), about: { "@id": SITE + "/#store" } }]);
     }
 
-    function simple(L, key, cr, body, title, desc, ld) {
-      page(L, { path: L.r[key], alt: ROUTES[L.other][key], cur: key, title: title, desc: desc, body: body, ld: (ld || []).concat([crumbsLd(cr)]) });
+    /* --- ინსტრუმენტები: გარბენის კალკულატორი (და მომავალში სხვა ხელსაწყოები) --- */
+    function toolsPage(L) {
+      var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.tools")]];
+      var tools = [[L.r.calc, L.t("calc.h1"), L.t("tools.calcDesc")]];
+      var body =
+        '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
+        '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("calc.eyebrow")) + "</p><h1>" + esc(L.t("nav.tools")) + "</h1>" +
+        '<p class="lead">' + esc(L.t("tools.lead")) + "</p></div></div>\n" +
+        '<div class="tips-grid">' + tools.map(function (t, i) {
+          return '<a class="tip-card" href="' + t[0] + '"><h3>' + esc(t[1]) + "</h3><p>" +
+            esc(t[2]) + '</p><span class="tip-card__more">' + esc(L.t("tools.open")) + " →</span></a>";
+        }).join("") + "</div>\n" +
+        "</div>\n</section>\n";
+      simple(L, "tools", cr, body, L.t("seo.tools.title"), L.t("seo.tools.desc"),
+        [{ "@type": "CollectionPage", name: L.t("nav.tools"), url: abs(L.r.tools), inLanguage: L.lang }]);
+    }
+
+    function simple(L, key, cr, body, title, desc, ld, cur) {
+      page(L, { path: L.r[key], alt: ROUTES[L.other][key], cur: cur || key, title: title, desc: desc, body: body, ld: (ld || []).concat([crumbsLd(cr)]) });
       var p = {}; p[L.lang] = L.r[key]; p[L.other] = ROUTES[L.other][key];
       if (L.lang === "ka") addSitemap(key, p);
+    }
+
+    /* --- გარბენის კალკულატორი ------------------------------------------------
+       ფორმა აქ იქმნება, გამოთვლა app.js-შია (initCalc). მოდელების მონაცემები
+       (ბატარეა, წონა, საბურავი) #zipiCalc-შია, რომ მოდელის არჩევისას ველები შეივსოს. */
+    function calcPage(L) {
+      var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.tools"), L.r.tools], [L.t("calc.h1")]];
+      var data = byPrice.map(function (w) {
+        return { id: w.id, wh: w.specs.batteryWh, kg: w.specs.weightKg, range: w.specs.rangeKm, url: U.product(L.lang, w) };
+      });
+      /* ყველა პარამეტრი სლაიდერია: სათაური, მნიშვნელობა მარჯვნივ, ქვემოთ სლაიდერი.
+         labels: დისკრეტული მნიშვნელობების სახელები (მაგ. მართვის სტილი) */
+      var slider = function (id, label, val, min, max, step, unit, labels) {
+        return '<div class="cs"><div class="cs__top"><label for="' + id + '">' + esc(label) + "</label>" +
+          '<output id="' + id + 'O" for="' + id + '"></output></div>' +
+          '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"' +
+          (unit ? ' data-unit="' + esc(unit) + '"' : "") + (labels ? ' data-labels="' + esc(labels.join("|")) + '"' : "") + ">" +
+          /* ყველა მნიშვნელობის წარწერა სლაიდერის ქვეშ: მარცხნივ, შუაში, მარჯვნივ */
+          (labels ? '<div class="cs__ends cs__ends--' + labels.length + '">' + labels.map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("") + "</div>" : "") +
+          "</div>";
+      };
+      var body =
+        '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
+        '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("calc.eyebrow")) + "</p><h1>" + esc(L.t("calc.h1")) + "</h1>" +
+        '<p class="lead">' + esc(L.t("calc.lead")) + "</p></div></div>\n" +
+        '<div class="calc" id="calc" data-model-link="' + esc(L.t("calc.modelLink")) + '" data-maker="' + esc(L.t("calc.maker")) + '" data-use="' + esc(L.t("calc.use")) +
+          '" data-km="' + esc(L.t("unit.km")) + '" data-kmh="' + esc(L.t("unit.kmh")) + '">\n' +
+        '<form class="calc__form" onsubmit="return false">' +
+          '<div class="cs"><div class="cs__top"><label for="cModel">' + esc(L.t("calc.model")) + "</label></div>" +
+            '<select id="cModel"><option value="">' + esc(L.t("calc.modelOther")) + "</option>" +
+            byPrice.map(function (w) { return '<option value="' + w.id + '">' + esc(fullName(w)) + "</option>"; }).join("") + "</select></div>" +
+          slider("cWh", L.t("calc.battery"), 1500, 100, 6000, 10, "Wh") +
+          slider("cWheel", L.t("calc.wheel"), 30, 8, 60, 0.5, L.t("unit.kg")) +
+          slider("cRider", L.t("calc.rider"), 80, 30, 140, 1, L.t("unit.kg")) +
+          slider("cSpeed", L.t("calc.speed"), 30, 20, 90, 1, L.t("unit.kmh")) +
+          slider("cTemp", L.t("calc.temp"), 20, -20, 40, 1, "°C") +
+          slider("cPsi", L.t("calc.pressure"), 35, 15, 50, 1, "psi") +
+          slider("cTire", L.t("calc.tire"), 0, 0, 2, 1, "", [L.t("calc.tireCity"), L.t("calc.tireHybrid"), L.t("calc.tireOff")]) +
+          slider("cStyle", L.t("calc.style"), 1, 0, 2, 1, "", [L.t("calc.styleSteady"), L.t("calc.styleAvg"), L.t("calc.styleAggr")]) +
+        "</form>\n" +
+        '<div class="calc__out" aria-live="polite">' +
+          '<p class="calc__lbl">' + esc(L.t("calc.result")) + "</p>" +
+          '<div class="calc__km"><span>~</span><b id="cOut">0</b> <em>' + esc(L.t("unit.km")) + "</em></div>" +
+          '<p class="calc__note">' + esc(L.t("calc.note")) + "</p>" +
+          '<p class="calc__sub" id="cUse"></p>' +
+          '<p class="calc__sub" id="cMaker"></p>' +
+          '<table class="calc__tbl"><tbody id="cTbl"></tbody></table>' +
+          '<p class="calc__link" id="cLink"></p>' +
+        "</div>\n</div>\n" +
+        '<details class="calc__how"><summary>' + esc(L.t("calc.howH")) + "</summary><p>" + esc(L.t("calc.how1")) + "</p><p>" + esc(L.t("calc.how2")) +
+          "</p><p>" + esc(L.t("calc.how3")) + "</p></details>\n" +
+        '<script type="application/json" id="zipiCalc">' + json(data).replace(/</g, "\\u003c") + "</script>\n" +
+        "</div>\n</section>\n";
+      simple(L, "calc", cr, body, L.t("seo.calc.title"), L.t("seo.calc.desc"),
+        [{ "@type": "WebApplication", name: L.t("calc.h1"), url: abs(L.r.calc), applicationCategory: "UtilityApplication", operatingSystem: "Any",
+          inLanguage: L.lang, offers: { "@type": "Offer", price: "0", priceCurrency: "GEL" } }], "tools");
     }
 
     /* --- გზამკვლევი: რა არის მონობორბალი + ხშირი კითხვები --------------- */
@@ -1074,6 +1149,7 @@
           /* წაშლილ რჩევაზე ბმული რჩევების სიაზე მიდის */
           if (p[0] === "tip") return TIPS.some(function (x) { return x.slug === p[1]; }) ? U.tip(L.lang, p[1]) : L.r.tips;
           if (p[0] === "model") { var w = WHEELS.filter(function (x) { return x.id === p[1]; })[0]; return w ? U.product(L.lang, w) : L.r.wheels; }
+          if (p[0] === "contact") return L.r.about + "#contact"; /* კონტაქტი "ჩვენ შესახებ" გვერდზეა */
           return L.r[p[0]] || L.r.home;
         })
         .replace(/\{\{(\w+)\}\}/g, function (m, k) { return L.stats[k] != null ? esc(L.stats[k]) : m; })
@@ -1197,7 +1273,7 @@
     function redirectStub(from, to) {
       files[from] =
         '<!doctype html>\n<html lang="ka"><head><meta charset="utf-8"><title>ZIPI.GE</title>' +
-        '<meta name="robots" content="noindex"><link rel="canonical" href="' + abs(to) + '">' +
+        '<meta name="robots" content="noindex"><link rel="canonical" href="' + abs(to.split("#")[0]) + '">' +
         '<meta http-equiv="refresh" content="0; url=' + to + '"></head>' +
         '<body><a href="' + to + '">' + abs(to) + "</a></body></html>\n";
     }
@@ -1214,8 +1290,9 @@
       TREE.forEach(function (n) { categoryPage(L, n); });
       EXTRAS.forEach(function (x) { if (catTrail(x).length) extraPage(L, x); });
       servicePage(L);
+      calcPage(L);
       aboutPage(L);
-      contactPage(L);
+      toolsPage(L);
       guidePage(L);
       tipsPages(L);
     });
@@ -1224,6 +1301,8 @@
     notFound();
     redirectStub("/tips/index.html", ROUTES.ka.tips);
     TIPS.forEach(function (tp) { redirectStub("/tips/" + tp.slug + ".html", U.tip("ka", tp.slug)); });
+    /* "კონტაქტი" შეუერთდა "ჩვენ შესახებ"-ს: ძველი ბმულები იქ გადადის */
+    LANGS.forEach(function (lg) { redirectStub(ROUTES[lg].contact + "index.html", ROUTES[lg].about + "#contact"); });
 
     /* --- sitemap.xml: ყოველი გვერდი ორივე ენაზე, ერთმანეთის ბმულებით ------- */
     var sm = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -1293,9 +1372,9 @@
       TIPS.forEach(function (tp) {
         out.push({ g: 3, t: tp[L.lang].title, s: L.t("search.tip"), u: U.tip(L.lang, tp.slug), k: tp[L.other].title + " " + tp.slug.replace(/-/g, " "), d: tp[L.lang].desc });
       });
-      [["service", "service"], ["guide", "guide"], ["about", "about"], ["contact", "contact"], ["tips", "tips"]].forEach(function (pg) {
-        var key = pg[0] === "service" ? "svc.eyebrow" : "nav." + pg[0];
-        out.push({ g: 3, t: L.t(key), s: L.t("search.page"), u: L.r[pg[1]], k: other.t(key) });
+      [["service", "service"], ["guide", "guide"], ["about", "about"], ["tools", "tools"], ["tips", "tips"], ["calc", "calc"]].forEach(function (pg) {
+        var key = pg[0] === "service" ? "svc.eyebrow" : pg[0] === "calc" ? "calc.h1" : "nav." + pg[0];
+        out.push({ g: 3, t: L.t(key), s: L.t("search.page"), u: L.r[pg[1]], k: other.t(key) + (pg[0] === "calc" ? " კალკულატორი გარბენი გამოთვლა მანძილი range calculator" : pg[0] === "about" ? " კონტაქტი ტელეფონი ნომერი მისამართი საათები contact phone" : pg[0] === "tools" ? " ხელსაწყოები კალკულატორი tools calculator" : "") });
       });
       return out;
     }
@@ -1344,7 +1423,7 @@
     md.push("## Pages");
     md.push("");
     [["Catalogue", "wheels"], ["What is an electric unicycle (guide + FAQ)", "guide"], ["Service and warranty", "service"],
-      ["Tips for riders", "tips"], ["About", "about"], ["Contact", "contact"]].forEach(function (p) {
+      ["Tips for riders", "tips"], ["About us and contact", "about"], ["Tools", "tools"], ["Range calculator", "calc"]].forEach(function (p) {
       md.push("- " + p[0] + ": " + abs(ROUTES.en[p[1]]) + " (Georgian: " + abs(ROUTES.ka[p[1]]) + ")");
     });
     md.push("");
