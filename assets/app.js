@@ -58,7 +58,11 @@
   function togglePick(id) {
     if (picked(id)) picks = picks.filter(function (x) { return x !== id; });
     else if (picks.length < CMP.max) picks = picks.concat(id);
-    else { flashTray(fill(CMP.s["cmp.max"], { n: CMP.max })); return; }
+    else {
+      flashTray(fill(CMP.s["cmp.max"], { n: CMP.max }));
+      if ($("#cmpPage")) toast($("#cmpPage").dataset.max);
+      return;
+    }
     remember(STORE_CMP, JSON.stringify(picks));
     syncPicks();
   }
@@ -67,11 +71,13 @@
       if (b.classList.contains("tray__pick") || b.classList.contains("cmp__drop")) return;
       var on = picked(b.dataset.pick);
       b.setAttribute("aria-pressed", String(on));
+      if (b.classList.contains("cmpp__pick")) return; /* შედარების გვერდის ფოტო-ღილაკი: ტექსტი არ იცვლება */
       b.textContent = on ? CMP.s["cmp.added"] : CMP.s["cmp.add"];
     });
     renderTray();
     var dlg = $("#cmp");
     if (dlg && dlg.open) { if (picks.length < 2) dlg.close(); else renderCompare(); }
+    renderCmpPage();
   }
   function renderTray() {
     var tray = $("#tray");
@@ -98,9 +104,9 @@
     trayNote = setTimeout(renderTray, 2200);
   }
   /* ცხრილი: .is-diff სტრიქონი, სადაც მოდელები განსხვავდება; .is-best საუკეთესო მნიშვნელობა */
-  function renderCompare() {
+  function renderCompare(target, onlyBox) {
     var list = picks.map(wheelOf);
-    var onlyDiff = $("#cmpOnly").checked;
+    var onlyDiff = (onlyBox || $("#cmpOnly")).checked;
     var head = "<thead><tr><th></th>" + list.map(function (w) {
       return '<th scope="col"><a class="cmp__plate" href="' + w.u + '"><img src="' + w.i + '" alt=""></a>' +
         '<span class="card__brand">' + esc(w.b) + '</span><a class="cmp__name" href="' + w.u + '">' + esc(w.m) + "</a>" +
@@ -121,7 +127,21 @@
     var acts = "<tr><th></th>" + list.map(function (w) {
       return '<td><a class="btn btn--sm" href="' + esc(w.wa) + '" target="_blank" rel="noopener">' + esc(CMP.s["cta.waShort"]) + "</a></td>";
     }).join("") + "</tr>";
-    $("#cmpBody").innerHTML = '<table class="cmp__table" style="--cols:' + list.length + '">' + head + "<tbody>" + body + acts + "</tbody></table>";
+    (target || $("#cmpBody")).innerHTML = '<table class="cmp__table" style="--cols:' + list.length + '">' + head + "<tbody>" + body + acts + "</tbody></table>";
+  }
+  /* შედარების გვერდი (/shedareba/): ცხრილი გვერდზევე, 2-ზე ნაკლები მოდელისას მინიშნება */
+  function renderCmpPage() {
+    var page = $("#cmpPage");
+    if (!page || !CMP) return;
+    var box = $("#cmpPageBody");
+    if (picks.length < 2) { box.innerHTML = '<p class="cmpp__empty">' + esc(page.dataset.empty) + "</p>"; return; }
+    renderCompare(box, $("#cmpPageOnly"));
+  }
+  function initCmpPage() {
+    if (!$("#cmpPage") || !CMP) return;
+    document.body.classList.add("is-cmp-page");
+    $("#cmpPageOnly").addEventListener("change", renderCmpPage);
+    renderCmpPage();
   }
   function openCompare() {
     if (picks.length < 2) return;
@@ -534,6 +554,11 @@
     var byKey = {};
     FV.items.forEach(function (it) { if (it.f) byKey[it.f] = it; });
     var shown = keys.map(function (k) { return byKey[k]; }).filter(Boolean);
+    /* საიტიდან წაშლილი პროდუქტები სიიდანაც და მრიცხველიდანაც ქრება (მხოლოდ მაშინ, თუ ინდექსი ჩაიტვირთა) */
+    if (FV.items.length && shown.length !== keys.length) {
+      remember(STORE_FAV, shown.length ? JSON.stringify(shown.map(function (it) { return it.f; })) : null);
+      $$(".top__favn").forEach(function (n) { n.textContent = String(shown.length); n.hidden = !shown.length; });
+    }
     if (!shown.length) { list.appendChild(sEl("p", "search__hint", d.empty)); return; }
     shown.forEach(function (it) {
       var row = sEl("div", "favs__row");
@@ -802,7 +827,7 @@
     var data = $("#zipiCmp");
     if (data) {
       try { CMP = JSON.parse(data.textContent); } catch (e) { CMP = null; }
-      if (CMP) { loadPicks(); syncPicks(); $("#cmpOnly").addEventListener("change", renderCompare); }
+      if (CMP) { loadPicks(); syncPicks(); $("#cmpOnly").addEventListener("change", function () { renderCompare(); }); initCmpPage(); }
     }
     initFlag();
     initSort();

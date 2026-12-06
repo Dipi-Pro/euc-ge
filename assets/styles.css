@@ -167,7 +167,6 @@ p { margin: 0; }
 .btn--soft { --bg: var(--card-2); --fg: var(--ink); --bd: var(--line); }
 .btn--soft:hover { --bd: var(--line-2); filter: none; }
 .btn--sm { padding: 10px 17px; font-size: 0.86rem; }
-.btn--block { width: 100%; }
 
 /* --- 3. ჰედერი --------------------------------------------------------- */
 .top {
@@ -272,10 +271,8 @@ p { margin: 0; }
 .seg button[aria-pressed="true"] { background: var(--card-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .seg--theme button { padding: 6px 9px; font-size: 0.8rem; line-height: 1; }
 
-.top__tel { font-family: var(--lat); font-variant-numeric: tabular-nums; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
 .top__burger { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; cursor: pointer; margin-inline-start: auto; }
 
-@media (max-width: 1320px) { .top__tel { display: none; } }
 @media (max-width: 1079px) {
   .nav { display: none; }
   .nav--open {
@@ -402,7 +399,6 @@ button.flag__plate { display: block; width: 100%; padding: 0; cursor: pointer; f
 
 /* --- სექციის თავი ------------------------------------------------------- */
 .sec { padding-block: clamp(44px, 6vw, 86px); }
-.sec--tight { padding-block: clamp(20px, 3vw, 34px); }
 .sec__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 3vw, 34px); }
 .sec__head > div { display: flex; flex-direction: column; gap: 12px; }
 
@@ -496,10 +492,6 @@ button.flag__plate { display: block; width: 100%; padding: 0; cursor: pointer; f
 }
 .card__plate img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.3s ease; }
 .card:hover .card__plate img { transform: scale(1.05); }
-.badge {
-  position: absolute; top: 10px; left: 10px; background: var(--accent); color: var(--accent-ink);
-  font-size: 0.64rem; font-weight: 800; letter-spacing: 0.05em; padding: 5px 10px; border-radius: 999px;
-}
 .card__body { display: flex; flex-direction: column; gap: 9px; flex: 1; padding-inline: 4px; }
 .card__brand { font-family: var(--lat); font-size: 0.85rem; font-weight: 800; letter-spacing: 0.16em; color: var(--accent); }
 .card__name { font-family: var(--lat); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
@@ -507,8 +499,6 @@ button.flag__plate { display: block; width: 100%; padding: 0; cursor: pointer; f
 .spec { font-size: 0.7rem; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .stock { font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 .stock::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.stock--in { color: var(--ok); }
-.stock--order { color: var(--wait); }
 .stock--ask { color: var(--ink-2); font-weight: 600; }
 .stock--ask::before { display: none; }
 
@@ -544,7 +534,6 @@ button.flag__plate { display: block; width: 100%; padding: 0; cursor: pointer; f
 .empty { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: var(--r); }
 
 /* --- ჩვენ შესახებ და კონტაქტი ------------------------------------------ */
-.about__in { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: clamp(16px, 2.4vw, 34px); align-items: start; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(20px, 2.4vw, 32px); display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
 .facts { display: flex; flex-direction: column; gap: 0; width: 100%; }
 .fact { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -703,14 +692,9 @@ body.has-tray { padding-bottom: 96px; }
   .cmp__table tbody th { width: 104px; font-size: 0.74rem; }
 }
 
-/* --- გამოჩენა ---------------------------------------------------------- */
-.rise { opacity: 0; transform: translateY(16px); transition: opacity 0.55s ease, transform 0.55s ease; }
-.rise.is-in { opacity: 1; transform: none; }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  .rise { opacity: 1; transform: none; }
 }
 
 /* ==========================================================================
@@ -914,19 +898,6 @@ a.tile { color: inherit; }
 /* მონობორბლის ბარათი: ფოტოზე დაჭერა დეტალებს ხსნის (არა სრულ ეკრანს) */
 .xgal--link { cursor: pointer; }
 .xgal__link { position: absolute; inset: 0; display: block; cursor: pointer; }
-/* ნაწილების / აქსესუარების ბარათი: აღწერა და მახასიათებლები */
-.xinfo { margin: 0.2rem 0 0.6rem; border: 1px solid var(--line); border-radius: var(--r-sm); }
-.xinfo > summary {
-  cursor: pointer; list-style: none; padding: 8px 12px; font-weight: 700; font-size: 0.85rem;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-}
-.xinfo > summary::-webkit-details-marker { display: none; }
-.xinfo > summary::after { content: "+"; font: 700 1.1rem/1 var(--lat); color: var(--accent); }
-.xinfo[open] > summary::after { content: "−"; }
-.xinfo > p { margin: 0; padding: 0 12px 10px; font-size: 0.85rem; line-height: 1.55; color: var(--ink-2, var(--ink)); }
-.xinfo__specs { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-.xinfo__specs th, .xinfo__specs td { padding: 6px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
-.xinfo__specs th { font-weight: 600; color: var(--ink-2, var(--ink)); width: 45%; }
 /* გაზიარების ღილაკი: ბარათზე ფოტოს ზედა მარცხენა კუთხეში, პროდუქტის გვერდზე ჩვეულებრივი ღილაკი */
 .share { cursor: pointer; }
 .share__i { width: 1.05em; height: 1.05em; flex: none; }
@@ -1186,3 +1157,43 @@ a.tile { color: inherit; }
 .hero__perks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 0; font-weight: 700; color: var(--ink); }
 .hero__perks span:not(.hero__sep) { white-space: nowrap; }
 .hero__sep { color: var(--muted); font-weight: 400; }
+/* --- მონობორბლების შედარება (/shedareba/) ------------------------------------- */
+.is-cmp-page .tray { display: none !important; }
+.cmpp { margin-top: 18px; }
+.cmpp__h { font-size: 1rem; margin: 0 0 10px; color: var(--ink-2); }
+.cmpp__brand { margin-bottom: 14px; }
+.cmpp__bn { margin: 0 0 6px; font: 800 0.75rem/1 var(--lat); letter-spacing: 0.12em; color: var(--accent); }
+.cmpp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.cmpp__pick {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; cursor: pointer;
+  border-radius: var(--r-sm); border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.cmpp__pick:hover { border-color: var(--line-2); transform: translateY(-1px); }
+.cmpp__pick[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.cmpp__img { flex: none; width: 54px; height: 54px; border-radius: 10px; background: var(--plate-1); display: grid; place-items: center; overflow: hidden; }
+.cmpp__img img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.cmpp__txt { display: flex; flex-direction: column; min-width: 0; }
+.cmpp__txt b { font-family: var(--lat); font-weight: 800; }
+.cmpp__txt small { color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
+.cmpp__chk {
+  position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.7rem; font-weight: 800; color: #fff; background: var(--accent); opacity: 0; transform: scale(0.6); transition: 0.15s;
+}
+.cmpp__pick[aria-pressed="true"] .cmpp__chk { opacity: 1; transform: none; }
+.cmpp__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 4px; }
+.cmpp__table { margin-top: 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); padding: 10px; }
+.cmpp__empty { margin: 0; padding: 26px 10px; text-align: center; color: var(--muted); }
+/* ინსტრუმენტების გვერდი: შედარების მინი-ცხრილი */
+.tool__crow { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 8px; align-items: baseline; font-size: 0.74rem; color: var(--muted); padding: 4px 0; border-top: 1px solid var(--line); }
+.tool__crow b { color: var(--ink); font-family: var(--lat); text-align: right; }
+.tool__crow b.on { color: var(--accent); }
+.tool__chead { border-top: 0; }
+.tool__chead b { font-size: 0.82rem; }
+@media (max-width: 600px) {
+  .cmpp__grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cmpp__pick { flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px; }
+  .cmpp__img { width: 100%; height: 70px; }
+  .cmpp__img img { height: 70px; width: 100%; object-fit: contain; }
+  .cmpp__txt small { white-space: normal; }
+}

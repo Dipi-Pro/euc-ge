@@ -19,12 +19,12 @@
   var ROUTES = {
     ka: {
       home: "/", wheels: "/monoborblebi/", service: "/servisi/", about: "/chven-shesakheb/",
-      contact: "/kontakti/", tips: "/rchevebi/", guide: "/ra-aris-monoborbali/", calc: "/kalkulatori/", tools: "/instrumentebi/",
+      contact: "/kontakti/", tips: "/rchevebi/", guide: "/ra-aris-monoborbali/", calc: "/kalkulatori/", tools: "/instrumentebi/", compare: "/shedareba/",
       cats: { parts: "/natsilebi/", accessories: "/aksesuarebi/", protection: "/damtsavebi/", print3d: "/3d-bechdva/" }
     },
     en: {
       home: "/en/", wheels: "/en/electric-unicycles/", service: "/en/service/", about: "/en/about/",
-      contact: "/en/contact/", tips: "/en/tips/", guide: "/en/what-is-an-electric-unicycle/", calc: "/en/range-calculator/", tools: "/en/tools/",
+      contact: "/en/contact/", tips: "/en/tips/", guide: "/en/what-is-an-electric-unicycle/", calc: "/en/range-calculator/", tools: "/en/tools/", compare: "/en/compare/",
       cats: { parts: "/en/parts/", accessories: "/en/accessories/", protection: "/en/protective-gear/", print3d: "/en/3d-printing/" }
     }
   };
@@ -60,9 +60,11 @@
     shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/>',
     cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
     /* კალკულატორი: გარბენის კალკულატორი */
+    /* შედარება: ორი სვეტი */
+    compare: '<rect x="3.5" y="4" width="7" height="16" rx="1.8"/><rect x="13.5" y="4" width="7" height="16" rx="1.8"/><path d="M5.5 8.5h3M5.5 12h3M5.5 15.5h3M15.5 8.5h3M15.5 12h3M15.5 15.5h3"/>',
     calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'
   };
-  var ICON_OF = { wheels: "wheel", parts: "wrench", accessories: "bag", protection: "shield", print3d: "cube", calc: "calc" };
+  var ICON_OF = { wheels: "wheel", parts: "wrench", accessories: "bag", protection: "shield", print3d: "cube", calc: "calc", compare: "compare" };
   function icon(id) {
     var p = ICON_PATHS[ICON_OF[id]];
     return p ? '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
@@ -260,7 +262,8 @@
         '      <div class="nav__drop">' +
         '<a href="' + r.tools + '" aria-haspopup="true"' + (cur === "tools" ? ' aria-current="page"' : "") + ">" + esc(L.t("nav.tools")) + "</a>" +
         '<button class="nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="navTools" aria-label="' + esc(L.t("nav.tools")) + '">▾</button>' +
-        '<div class="nav__menu" id="navTools">' + navLink(r.calc, L.t("calc.h1"), false, icon("calc")) + "</div></div>\n" +
+        '<div class="nav__menu" id="navTools">' + navLink(r.calc, L.t("calc.h1"), false, icon("calc")) +
+          navLink(r.compare, L.t("cmpPage.h1"), false, icon("compare")) + "</div></div>\n" +
         "      " + item("about", r.about) + "\n" +
         "    </nav>\n" +
         /* ძებნა: ფანჯარას და ძებნას app.js აკეთებს, ტექსტები აქედან იღებს */
@@ -767,16 +770,21 @@
       if (L.lang === "ka") addSitemap(brand ? "brand:" + brand.id : "wheels", p, { lastmod: META.updated });
     }
 
+    /* პროდუქტის გვერდის მინიატურები (მონობორბალი და ნაწილი/აქსესუარი ერთნაირად) */
+    function photoThumbs(L, list) {
+      return list.map(function (f, i) {
+        return '<button data-thumb="' + i + '" data-src="' + img(f, 1000) + '" data-full="' + img(f, 1600) + '" aria-current="' + (i === 0) +
+          '" aria-label="' + esc(L.t("sheet.photo", { n: i + 1 })) + '"><img src="' + img(f, 480) + '" alt="" loading="lazy" decoding="async"></button>';
+      }).join("");
+    }
+
     /* --- მოდელის გვერდი --------------------------------------------------- */
     function productPage(L, w) {
       var b = brandOf(w.brand), full = fullName(w), s = w.specs;
       var path = U.product(L.lang, w), alt = U.product(L.other, w);
       var feats = L.loc(w.features) || [];
       var cr = [[L.t("nav.home"), L.r.home], [L.t("cat.wheels"), L.r.wheels], [b.name, U.brand(L.lang, b)], [w.model]];
-      var thumbs = w.images.map(function (f, i) {
-        return '<button data-thumb="' + i + '" data-src="' + img(f, 1000) + '" data-full="' + img(f, 1600) + '" aria-current="' + (i === 0) +
-          '" aria-label="' + esc(L.t("sheet.photo", { n: i + 1 })) + '"><img src="' + img(f, 480) + '" alt="" loading="lazy" decoding="async"></button>';
-      }).join("");
+      var thumbs = photoThumbs(L, w.images);
       var others = byPrice.filter(function (x) { return x.id !== w.id; })
         .sort(function (a, c) { return Math.abs(a.priceGel - w.priceGel) - Math.abs(c.priceGel - w.priceGel); }).slice(0, 3)
         .sort(function (a, c) { return a.priceGel - c.priceGel; });
@@ -904,10 +912,7 @@
       });
       cr.push([name]);
       var sub = trail[trail.length - 1];
-      var thumbs = list.map(function (f, i) {
-        return '<button data-thumb="' + i + '" data-src="' + img(f, 1000) + '" data-full="' + img(f, 1600) + '" aria-current="' + (i === 0) +
-          '" aria-label="' + esc(L.t("sheet.photo", { n: i + 1 })) + '"><img src="' + img(f, 480) + '" alt="" loading="lazy" decoding="async"></button>';
-      }).join("");
+      var thumbs = photoThumbs(L, list);
       var specs = (x.specs || []).map(function (r) {
         return '<tr><th scope="row">' + esc(L.loc(r.k)) + "</th><td>" + esc(typeof r.v === "string" ? r.v : L.loc(r.v)) + "</td></tr>";
       }).join("");
@@ -1056,6 +1061,42 @@
         [{ "@type": ["AboutPage", "ContactPage"], name: L.t("about.h2"), url: abs(L.r.about), about: { "@id": SITE + "/#store" } }]);
     }
 
+    /* --- მონობორბლების შედარება (ინსტრუმენტი) ---------------------------------
+       იგივე შედარება, რაც ბარათების "+ შედარება"-ზე (არჩეული მოდელები საერთოა),
+       მაგრამ მოდელები ფოტოებით აირჩევა და ცხრილი გვერდზევე ჩანს (app.js: initCmpPage) */
+    function comparePage(L) {
+      var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.tools"), L.r.tools], [L.t("cmpPage.h1")]];
+      var groups = BRANDS.filter(function (b) { return WHEELS.some(function (w) { return w.brand === b.id; }); });
+      var body =
+        '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
+        '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("calc.eyebrow")) + "</p><h1>" + esc(L.t("cmpPage.h1")) + "</h1>" +
+        '<p class="lead">' + esc(L.t("cmpPage.lead")) + "</p></div></div>\n" +
+        '<div class="cmpp" id="cmpPage" data-empty="' + esc(L.t("cmpPage.empty")) + '" data-max="' + esc(L.t("cmp.max", { n: 4 })) + '">\n' +
+        '<h2 class="cmpp__h">' + esc(L.t("cmpPage.pick")) + "</h2>\n" +
+        groups.map(function (b) {
+          return '<div class="cmpp__brand"><p class="cmpp__bn">' + esc(b.name) + '</p><div class="cmpp__grid">' +
+            byPrice.filter(function (w) { return w.brand === b.id; }).map(function (w) {
+              return '<button type="button" class="cmpp__pick" data-pick="' + w.id + '" aria-pressed="false">' +
+                '<span class="cmpp__img"><img src="' + img(w.images[0], 480) + '" alt="" loading="lazy" decoding="async"></span>' +
+                '<span class="cmpp__txt"><b>' + esc(w.model) + '</b><small>' + L.num(w.specs.batteryWh) + " Wh · " + L.price(w.priceGel) + "</small></span>" +
+                '<span class="cmpp__chk" aria-hidden="true">✓</span></button>';
+            }).join("") + "</div></div>";
+        }).join("") +
+        '<div class="cmpp__bar"><label class="cmp__only"><input type="checkbox" id="cmpPageOnly"><span>' + esc(L.t("cmp.only")) + "</span></label>" +
+          '<button type="button" class="btn btn--sm btn--ghost" data-cmp-clear>' + esc(L.t("cmp.clear")) + "</button></div>\n" +
+        '<p class="note">' + esc(L.t("cmp.legend")) + "</p>\n" +
+        '<div class="cmp__scroll cmpp__table" id="cmpPageBody"></div>\n' +
+        "</div>\n</div>\n</section>\n";
+      page(L, {
+        path: L.r.compare, alt: ROUTES[L.other].compare, cur: "tools", cmp: true,
+        title: L.t("seo.cmpPage.title"), desc: L.t("seo.cmpPage.desc"), body: body,
+        ld: [{ "@type": "WebApplication", name: L.t("cmpPage.h1"), url: abs(L.r.compare), applicationCategory: "UtilityApplication",
+          operatingSystem: "Any", inLanguage: L.lang, offers: { "@type": "Offer", price: "0", priceCurrency: "GEL" } }, crumbsLd(cr)]
+      });
+      var p = {}; p[L.lang] = L.r.compare; p[L.other] = ROUTES[L.other].compare;
+      if (L.lang === "ka") addSitemap("compare", p);
+    }
+
     /* --- ინსტრუმენტები: გარბენის კალკულატორი (და მომავალში სხვა ხელსაწყოები) --- */
     function toolsPage(L) {
       var cr = [[L.t("nav.home"), L.r.home], [L.t("nav.tools")]];
@@ -1073,7 +1114,24 @@
           demoRow(L.t("calc.rider"), "80 " + L.t("unit.kg"), 45) +
           demoRow(L.t("calc.temp"), "20 °C", 67) +
           '<span class="tool__res"><small>' + esc(L.t("calc.result")) + "</small><b>~105 <em>" + esc(L.t("unit.km")) + "</em></b></span></span>"
-      }];
+      }, (function () {
+        /* შედარების მინი-ცხრილი: ორი მოდელი ჩვენი კატალოგიდან (ყველაზე იაფი და ყველაზე ძვირი) */
+        var a = byPrice[0], b = byPrice[byPrice.length - 1];
+        var row = function (label, x, y, best) {
+          return '<span class="tool__crow"><span>' + esc(label) + "</span><b" + (best === 0 ? ' class="on"' : "") + ">" + esc(x) + "</b><b" +
+            (best === 1 ? ' class="on"' : "") + ">" + esc(y) + "</b></span>";
+        };
+        return {
+          url: L.r.compare, icon: "compare", title: L.t("cmpPage.h1"), desc: L.t("tools.cmpDesc"), cta: L.t("tools.cmpCta"),
+          feats: [L.t("tools.cmpF1"), L.t("tools.cmpF2"), L.t("tools.cmpF3")],
+          demo: '<span class="tool__demo" aria-hidden="true">' +
+            '<span class="tool__crow tool__chead"><span></span><b>' + esc(a.model) + "</b><b>" + esc(b.model) + "</b></span>" +
+            row(L.t("spec.battery") || "Wh", L.num(a.specs.batteryWh) + " Wh", L.num(b.specs.batteryWh) + " Wh", 1) +
+            row(L.t("spec.speed"), a.specs.topSpeedKmh + " " + L.t("unit.kmh"), b.specs.topSpeedKmh + " " + L.t("unit.kmh"), 1) +
+            row(L.t("spec.range"), a.specs.rangeKm + " " + L.t("unit.km"), b.specs.rangeKm + " " + L.t("unit.km"), 1) +
+            row(L.t("spec.price"), L.price(a.priceGel), L.price(b.priceGel), 0) + "</span>"
+        };
+      })()];
       var body =
         '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
         '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("calc.eyebrow")) + "</p><h1>" + esc(L.t("nav.tools")) + "</h1>" +
@@ -1330,6 +1388,7 @@
       EXTRAS.forEach(function (x) { if (catTrail(x).length) extraPage(L, x); });
       servicePage(L);
       calcPage(L);
+      comparePage(L);
       aboutPage(L);
       toolsPage(L);
       guidePage(L);
@@ -1411,9 +1470,9 @@
       TIPS.forEach(function (tp) {
         out.push({ g: 3, t: tp[L.lang].title, s: L.t("search.tip"), u: U.tip(L.lang, tp.slug), k: tp[L.other].title + " " + tp.slug.replace(/-/g, " "), d: tp[L.lang].desc });
       });
-      [["service", "service"], ["guide", "guide"], ["about", "about"], ["tools", "tools"], ["tips", "tips"], ["calc", "calc"]].forEach(function (pg) {
-        var key = pg[0] === "service" ? "svc.eyebrow" : pg[0] === "calc" ? "calc.h1" : "nav." + pg[0];
-        out.push({ g: 3, t: L.t(key), s: L.t("search.page"), u: L.r[pg[1]], k: other.t(key) + (pg[0] === "calc" ? " კალკულატორი გარბენი გამოთვლა მანძილი range calculator" : pg[0] === "about" ? " კონტაქტი ტელეფონი ნომერი მისამართი საათები contact phone" : pg[0] === "tools" ? " ხელსაწყოები კალკულატორი tools calculator" : "") });
+      [["service", "service"], ["guide", "guide"], ["about", "about"], ["tools", "tools"], ["tips", "tips"], ["calc", "calc"], ["compare", "compare"]].forEach(function (pg) {
+        var key = pg[0] === "service" ? "svc.eyebrow" : pg[0] === "calc" ? "calc.h1" : pg[0] === "compare" ? "cmpPage.h1" : "nav." + pg[0];
+        out.push({ g: 3, t: L.t(key), s: L.t("search.page"), u: L.r[pg[1]], k: other.t(key) + (pg[0] === "calc" ? " კალკულატორი გარბენი გამოთვლა მანძილი range calculator" : pg[0] === "about" ? " კონტაქტი ტელეფონი ნომერი მისამართი საათები contact phone" : pg[0] === "tools" ? " ხელსაწყოები კალკულატორი tools calculator" : pg[0] === "compare" ? " შედარება შეადარე მოდელები compare comparison vs" : "") });
       });
       return out;
     }
