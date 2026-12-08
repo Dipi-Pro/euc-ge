@@ -47,7 +47,7 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-12-01",
+    "updated": "2026-12-08",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
@@ -349,7 +349,7 @@ window.CATALOG = {
     {
       "id": "alarm-pidzoom-fh60",
       "cat": "accessories/alarms",
-      "priceGel": 200,
+      "priceGel": 180,
       "name": {
         "ka": "სიგნალი Pidzoom FH60",
         "en": "Horn Pidzoom FH60"
@@ -422,7 +422,7 @@ window.CATALOG = {
     {
       "id": "alarm-pidzoom-fh30",
       "cat": "accessories/alarms",
-      "priceGel": 100,
+      "priceGel": 110,
       "name": {
         "ka": "სიგნალი Pidzoom FH30",
         "en": "Horn Pidzoom FH30"
@@ -601,7 +601,7 @@ window.CATALOG = {
     {
       "id": "mirror-wrist",
       "cat": "accessories/mirrors",
-      "priceGel": 60,
+      "priceGel": 50,
       "name": {
         "ka": "მაჯის სარკე",
         "en": "Wrist mirror"
@@ -1204,21 +1204,133 @@ window.CATALOG = {
     }
   ],
   "calcModels": [
-    { "id": "calc-kingsong-16x", "brand": "KINGSONG", "model": "16X", "wh": 1554, "kg": 24.3, "range": 140 },
-    { "id": "calc-kingsong-18xl", "brand": "KINGSONG", "model": "18XL", "wh": 1554, "kg": 25.4, "range": 140 },
-    { "id": "calc-kingsong-s18", "brand": "KINGSONG", "model": "S18", "wh": 1110, "kg": 25, "range": 88 },
-    { "id": "calc-kingsong-s19-pro", "brand": "KINGSONG", "model": "S19 Pro", "wh": 1776, "kg": 33, "range": 80 },
-    { "id": "calc-kingsong-s22-pro", "brand": "KINGSONG", "model": "S22 Pro", "wh": 2220, "kg": 35, "range": 200 },
-    { "id": "calc-kingsong-f22-pro", "brand": "KINGSONG", "model": "F22 Pro", "wh": 3108, "kg": 48, "range": 161 },
-    { "id": "calc-leaperkim-lynx", "brand": "LEAPERKIM", "model": "Lynx", "wh": 2700, "kg": 40, "range": 160 },
-    { "id": "calc-leaperkim-sherman-l", "brand": "LEAPERKIM", "model": "Sherman L", "wh": 4000, "kg": 46.5, "range": 200 },
-    { "id": "calc-leaperkim-oryx", "brand": "LEAPERKIM", "model": "Oryx", "wh": 4700, "kg": 57.5, "range": 150 },
-    { "id": "calc-inmotion-v8s", "brand": "INMOTION", "model": "V8S", "wh": 728, "kg": 16, "range": 75 },
-    { "id": "calc-inmotion-v9", "brand": "INMOTION", "model": "V9", "wh": 750, "kg": 23, "range": 60 },
-    { "id": "calc-inmotion-v12s", "brand": "INMOTION", "model": "V12S", "wh": 1440, "kg": 35, "range": 80 },
-    { "id": "calc-inmotion-v11", "brand": "INMOTION", "model": "V11 / V11Y", "wh": 1500, "kg": 30, "range": 96 },
-    { "id": "calc-inmotion-v12", "brand": "INMOTION", "model": "V12", "wh": 1750, "kg": 29, "range": 113 },
-    { "id": "calc-inmotion-v14", "brand": "INMOTION", "model": "V14", "wh": 2400, "kg": 39, "range": 121 },
-    { "id": "calc-inmotion-v13-pro", "brand": "INMOTION", "model": "V13 Pro", "wh": 3024, "kg": 53.2, "range": null }
+    {
+      "id": "calc-kingsong-16x",
+      "brand": "KINGSONG",
+      "model": "16X",
+      "wh": 1554,
+      "kg": 24.3,
+      "range": 140
+    },
+    {
+      "id": "calc-kingsong-18xl",
+      "brand": "KINGSONG",
+      "model": "18XL",
+      "wh": 1554,
+      "kg": 25.4,
+      "range": 140
+    },
+    {
+      "id": "calc-kingsong-s18",
+      "brand": "KINGSONG",
+      "model": "S18",
+      "wh": 1110,
+      "kg": 25,
+      "range": 88
+    },
+    {
+      "id": "calc-kingsong-s19-pro",
+      "brand": "KINGSONG",
+      "model": "S19 Pro",
+      "wh": 1776,
+      "kg": 33,
+      "range": 80
+    },
+    {
+      "id": "calc-kingsong-s22-pro",
+      "brand": "KINGSONG",
+      "model": "S22 Pro",
+      "wh": 2220,
+      "kg": 35,
+      "range": 200
+    },
+    {
+      "id": "calc-kingsong-f22-pro",
+      "brand": "KINGSONG",
+      "model": "F22 Pro",
+      "wh": 3108,
+      "kg": 48,
+      "range": 161
+    },
+    {
+      "id": "calc-leaperkim-lynx",
+      "brand": "LEAPERKIM",
+      "model": "Lynx",
+      "wh": 2700,
+      "kg": 40,
+      "range": 160
+    },
+    {
+      "id": "calc-leaperkim-sherman-l",
+      "brand": "LEAPERKIM",
+      "model": "Sherman L",
+      "wh": 4000,
+      "kg": 46.5,
+      "range": 200
+    },
+    {
+      "id": "calc-leaperkim-oryx",
+      "brand": "LEAPERKIM",
+      "model": "Oryx",
+      "wh": 4700,
+      "kg": 57.5,
+      "range": 150
+    },
+    {
+      "id": "calc-inmotion-v8s",
+      "brand": "INMOTION",
+      "model": "V8S",
+      "wh": 728,
+      "kg": 16,
+      "range": 75
+    },
+    {
+      "id": "calc-inmotion-v9",
+      "brand": "INMOTION",
+      "model": "V9",
+      "wh": 750,
+      "kg": 23,
+      "range": 60
+    },
+    {
+      "id": "calc-inmotion-v12s",
+      "brand": "INMOTION",
+      "model": "V12S",
+      "wh": 1440,
+      "kg": 35,
+      "range": 80
+    },
+    {
+      "id": "calc-inmotion-v11",
+      "brand": "INMOTION",
+      "model": "V11 / V11Y",
+      "wh": 1500,
+      "kg": 30,
+      "range": 96
+    },
+    {
+      "id": "calc-inmotion-v12",
+      "brand": "INMOTION",
+      "model": "V12",
+      "wh": 1750,
+      "kg": 29,
+      "range": 113
+    },
+    {
+      "id": "calc-inmotion-v14",
+      "brand": "INMOTION",
+      "model": "V14",
+      "wh": 2400,
+      "kg": 39,
+      "range": 121
+    },
+    {
+      "id": "calc-inmotion-v13-pro",
+      "brand": "INMOTION",
+      "model": "V13 Pro",
+      "wh": 3024,
+      "kg": 53.2,
+      "range": null
+    }
   ]
 };
