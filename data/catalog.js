@@ -126,6 +126,13 @@ window.CATALOG = {
             "ka": "სარკე",
             "en": "Mirrors"
           }
+        },
+        {
+          "id": "air-pump",
+          "name": {
+            "ka": "ნასოსი",
+            "en": "Air Pump"
+          }
         }
       ]
     },
@@ -646,6 +653,15 @@ window.CATALOG = {
           }
         }
       ]
+    },
+    {
+      "id": "air-pump-cyclami-portable-pump",
+      "cat": "accessories/air-pump",
+      "name": {
+        "ka": "CYCLAMI პორტატული ნასოსი",
+        "en": "CYCLAMI Portable Pump"
+      },
+      "priceGel": null
     }
   ],
   "brands": [
