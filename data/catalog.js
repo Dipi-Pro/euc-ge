@@ -599,8 +599,8 @@ window.CATALOG = {
             "en": "Stability"
           },
           "v": {
-            "ka": "~96 კმ/სთ-მდე (60 mph)",
-            "en": "Up to ~96 km/h (60 mph)"
+            "ka": "~100 კმ/სთ-მდე (62 mph)",
+            "en": "Up to ~100 km/h (62 mph)"
           }
         }
       ]
