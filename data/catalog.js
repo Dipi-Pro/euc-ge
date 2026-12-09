@@ -661,7 +661,7 @@ window.CATALOG = {
         "ka": "CYCLAMI პორტატული ნასოსი",
         "en": "CYCLAMI Portable Pump"
       },
-      "priceGel": null
+      "priceGel": 120
     }
   ],
   "brands": [
