@@ -47,7 +47,7 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-12-08",
+    "updated": "2026-12-09",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
@@ -542,8 +542,8 @@ window.CATALOG = {
         "en": "Helmet-mounted rear-view mirror: convex and flat mirrors, three arm lengths."
       },
       "desc": {
-        "ka": "PIDZOOM Helmet Mirror: უკანა ხედის სარკე ჩაფხუტზე, შექმნილი ელექტრო ტრანსპორტის რაიდერების საზოგადოებასთან ერთად. კომპლექტში ორი სარკეა: ამოზნექილი ფართო ხედისთვის და ბრტყელი უფრო ზუსტი, დეტალური ხედისთვის. ღეროს სამი სიგრძე და ოთხი სახის საძირე ნებისმიერ ჩაფხუტზე დამაგრების საშუალებას იძლევა. ორი სფერული სახსარი და ხელით მოსაჭერი ხრახნი კუთხეს მარტივად აწყობს და მყარად აფიქსირებს. სტაბილურია ~96 კმ/სთ-მდე სიჩქარეზე და ნახტომებზეც; ღეროს მომრგვალებული კიდეები ბასრი კუთხეების გარეშეა. განკუთვნილია მონობორბლის, სკუტერის და ველოსიპედის რაიდერებისთვის.",
-        "en": "PIDZOOM Helmet Mirror: a rear-view mirror for your helmet, designed with input from the electric-vehicle riding community. It comes with two mirrors: convex for a wider view and flat for a more focused, detailed one. Three arm lengths and four base types fit any helmet. Two ball joints and thumb nuts make it easy to set the angle and lock it. Stable at up to ~96 km/h (60 mph) and over trail jumps; the arm has rounded edges with no sharp corners. Made for electric unicycle, scooter and bike riders."
+        "ka": "PIDZOOM Helmet Mirror: უკანა ხედის სარკე ჩაფხუტზე, შექმნილი ელექტრო ტრანსპორტის რაიდერების საზოგადოებასთან ერთად. კომპლექტში ორი სარკეა: ამოზნექილი ფართო ხედისთვის და ბრტყელი უფრო ზუსტი, დეტალური ხედისთვის. ღეროს სამი სიგრძე და ოთხი სახის საძირე ნებისმიერ ჩაფხუტზე დამაგრების საშუალებას იძლევა. ორი სფერული სახსარი და ხელით მოსაჭერი ხრახნი კუთხეს მარტივად აწყობს და მყარად აფიქსირებს. სტაბილურია ~100 კმ/სთ-მდე სიჩქარეზე და ნახტომებზეც; ღეროს მომრგვალებული კიდეები ბასრი კუთხეების გარეშეა. განკუთვნილია მონობორბლის, სკუტერის და ველოსიპედის რაიდერებისთვის.",
+        "en": "PIDZOOM Helmet Mirror: a rear-view mirror for your helmet, designed with input from the electric-vehicle riding community. It comes with two mirrors: convex for a wider view and flat for a more focused, detailed one. Three arm lengths and four base types fit any helmet. Two ball joints and thumb nuts make it easy to set the angle and lock it. Stable at up to ~100 km/h (62 mph) and over trail jumps; the arm has rounded edges with no sharp corners. Made for electric unicycle, scooter and bike riders."
       },
       "specs": [
         {
