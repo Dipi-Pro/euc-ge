@@ -658,8 +658,8 @@ window.CATALOG = {
       "id": "air-pump-cyclami-portable-pump",
       "cat": "accessories/air-pump",
       "name": {
-        "ka": "CYCLAMI პორტატული ნასოსი",
-        "en": "CYCLAMI Portable Pump"
+        "ka": "პორტატული ნასოსი CYCLAMI",
+        "en": "Portable Pump CYCLAMI"
       },
       "priceGel": 120
     }
