@@ -1197,3 +1197,40 @@ a.tile { color: inherit; }
   .cmpp__img img { height: 70px; width: 100%; object-fit: contain; }
   .cmpp__txt small { white-space: normal; }
 }
+/* --- მთავარი გვერდი: აქსესუარები და დაცვა (განყოფილებები ფილებად) ---------------- */
+.more__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.more__small { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+.more__tile {
+  display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--r); text-decoration: none; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; min-width: 0;
+}
+.more__tile:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--shadow); }
+.more__tile--big { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, var(--card)) 0%, var(--card) 60%); }
+.more__top { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; }
+.more__ico {
+  grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 1.4rem;
+}
+.more__tile--big .more__ico { width: 54px; height: 54px; font-size: 1.6rem; background: var(--accent); color: #fff; }
+.more__name { font-weight: 800; font-size: 1.15rem; line-height: 1.2; }
+.more__tile--big .more__name { font-size: 1.35rem; }
+.more__count { font-size: 0.8rem; color: var(--muted); }
+.more__shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.more__shot { aspect-ratio: 1; border-radius: var(--r-xs); background: var(--plate-1); overflow: hidden; display: grid; place-items: center; }
+.more__shot img { width: 86%; height: 86%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.3s; }
+.more__tile:hover .more__shot img { transform: scale(1.06); }
+.more__subs { display: flex; flex-wrap: wrap; gap: 6px; }
+.more__subs span { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+.more__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.more__foot b { font-family: var(--lat); font-weight: 800; }
+.more__go { color: var(--accent); font-weight: 800; font-size: 0.9rem; }
+.more__small .more__tile { padding: 14px 16px; gap: 10px; }
+@media (max-width: 900px) {
+  .more__grid { grid-template-columns: 1fr 1fr; }
+  .more__small { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .more__grid { grid-template-columns: 1fr; }
+  .more__small { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .more__small .more__subs { display: none; }
+}

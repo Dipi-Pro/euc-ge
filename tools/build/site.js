@@ -635,6 +635,43 @@
     /* ===================================================================== */
 
     /* --- მთავარი ---------------------------------------------------------- */
+    /* მთავარ გვერდზე "სხვა პროდუქცია": ოთხი განყოფილება ფილებად (არა ყველა პროდუქტი).
+       აქსესუარები და დამცავები დიდი ფილებია (პრიორიტეტი), ნაწილები და 3D ბეჭდვა პატარა.
+       ფილაში 4-მდე ფოტოა, პადები ბოლოს (ნაკლები პრიორიტეტი); ცარიელ განყოფილებაში "მალე". */
+    var SHOWCASE = { big: ["accessories", "protection"], small: ["parts", "print3d"], last: ["pads"] };
+    function moreShowcase(L) {
+      var nodeOf = function (id) { return TREE.filter(function (n) { return n.id === id; })[0]; };
+      var tile = function (id, big) {
+        var n = nodeOf(id);
+        if (!n) return "";
+        var items = EXTRAS.filter(function (x) { return String(x.cat || "").split("/")[0] === id && catTrail(x).length; });
+        /* თითო ქვეკატეგორიიდან თითო ფოტო (მრავალფეროვნება), პადები ბოლოს; მერე დანარჩენით ივსება */
+        var rank = function (x) { return SHOWCASE.last.indexOf(String(x.cat).split("/")[1]) >= 0 ? 1 : 0; };
+        var withImg = items.filter(function (x) { return x.images && x.images.length; }).sort(function (a, b) { return rank(a) - rank(b); });
+        var seen = {}, firsts = withImg.filter(function (x) { var s = String(x.cat).split("/")[1]; if (seen[s]) return false; seen[s] = 1; return true; });
+        var shots = firsts.concat(withImg.filter(function (x) { return firsts.indexOf(x) < 0; })).slice(0, big ? 4 : 0);
+        var prices = items.map(function (x) { return x.priceGel; }).filter(function (p) { return p != null; });
+        var subs = (n.children || []).slice().sort(function (a, b) { return (SHOWCASE.last.indexOf(a.id) >= 0) - (SHOWCASE.last.indexOf(b.id) >= 0); });
+        var url = U.cat(L.lang, id);
+        return '<a class="more__tile' + (big ? " more__tile--big" : "") + '" href="' + url + '">' +
+          '<span class="more__top"><span class="more__ico">' + icon(id) + "</span>" +
+            '<span class="more__name">' + esc(L.loc(n.name)) + "</span>" +
+            '<span class="more__count">' + esc(items.length ? L.t("more.count", { n: items.length }) : L.t("more.soon")) + "</span></span>" +
+          (shots.length ? '<span class="more__shots">' + shots.map(function (x) {
+            return '<span class="more__shot"><img src="' + img(x.images[0], 480) + '" alt="' + esc(L.loc(x.name)) + '" loading="lazy" decoding="async"></span>';
+          }).join("") + "</span>" : "") +
+          '<span class="more__subs">' + subs.slice(0, big ? 6 : 3).map(function (c) { return "<span>" + esc(L.loc(c.name)) + "</span>"; }).join("") + "</span>" +
+          '<span class="more__foot">' + (prices.length ? "<b>" + esc(L.t("more.from", { p: L.price(Math.min.apply(null, prices)) })) + "</b>" : "<span></span>") +
+            '<span class="more__go">' + esc(L.t("more.go")) + " →</span></span>" +
+          "</a>";
+      };
+      return '<section class="sec more" id="more">\n<div class="wrap">\n' +
+        '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("more.eyebrow")) + "</p><h2>" + esc(L.t("more.h2")) + "</h2></div></div>\n" +
+        '<div class="more__grid">' + SHOWCASE.big.map(function (id) { return tile(id, true); }).join("") +
+          '<div class="more__small">' + SHOWCASE.small.map(function (id) { return tile(id, false); }).join("") + "</div></div>\n" +
+        "</div>\n</section>\n";
+    }
+
     function homePage(L) {
       var first = byPrice[0];
       var slides = byPrice.map(function (w, i) {
@@ -683,6 +720,8 @@
         catChips(L, "wheels") + "\n" +
         '<div class="grid">' + byPrice.map(function (w) { return card(L, w, "h3"); }).join("") + "</div>\n" +
         "</div>\n</section>\n" +
+
+        moreShowcase(L) +
 
         '<section class="sec" id="guide">\n<div class="wrap">\n<div class="intro panel">\n' +
         '<p class="eyebrow">' + esc(L.t("home.introEyebrow")) + "</p>\n" +
