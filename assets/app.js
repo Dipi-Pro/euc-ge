@@ -242,7 +242,9 @@
     var root = box.dataset.root;
     function apply() {
       var key = decodeURIComponent(location.hash.slice(1)) || root;
-      if (key.split("/")[0] !== root) key = root;
+      /* ძველი მოკლე ბმული (#pads) = #accessories/pads; უცნობი = ყველა */
+      if (key.split("/")[0] !== root) key = root + "/" + key;
+      if (key !== root && !$("[data-sub=\"" + CSS.escape(key) + "\"]", box)) key = root;
       /* ანთებულია არჩეული ღილაკი და მისი ყველა მშობელი (მაგ. LEAPERKIM, როცა
          Patton-S არჩეულია). რიგის პირველი ღილაკი ("ყველა") მხოლოდ მაშინ ანთია,
          როცა ზუსტად ის არის არჩეული. */

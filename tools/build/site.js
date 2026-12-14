@@ -219,7 +219,7 @@
         '</div><div class="nav__submenu">' + inner + "</div></div>";
     }
     function navTree(L, n, p) {
-      var href = U.cat(L.lang, p[0]) + (p.length > 1 ? "#" + p.slice(1).join("/") : "");
+      var href = U.cat(L.lang, p[0]) + (p.length > 1 ? "#" + p.join("/") : "");
       var ico = p.length === 1 ? icon(n.id) : "";
       if (!n.children || !n.children.length) return navLink(href, L.loc(n.name), false, ico);
       return navNode(href, L.loc(n.name), n.children.map(function (ch) { return navTree(L, ch, p.concat(ch.id)); }).join(""), ico);
