@@ -808,6 +808,12 @@
       var open = $("#nav").classList.toggle("nav--open");
       e.target.setAttribute("aria-expanded", String(open));
       navOpenY = window.pageYOffset;
+      return;
+    }
+    /* მობილური მენიუ: ბმულზე დაჭერისას იკეცება (იმავე გვერდის ქვეკატეგორიაზე გვერდი არ იტვირთება) */
+    if (hit("#nav a") && $("#nav").classList.contains("nav--open")) {
+      $("#nav").classList.remove("nav--open");
+      $("#burger").setAttribute("aria-expanded", "false");
     }
   });
 
