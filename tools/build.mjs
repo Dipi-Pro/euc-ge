@@ -175,7 +175,7 @@ copyDir(path.join(ROOT, "assets", "icons"), path.join(OUT, "assets", "icons"));
 copyDir(path.join(ROOT, "assets", "game"), path.join(OUT, "assets", "game"));
 /* ადმინ პანელი: zipi.ge/admin/ (იხ. admin/admin.js) */
 copyDir(path.join(ROOT, "admin"), path.join(OUT, "admin"));
-for (const f of ["favicon.svg", "favicon.ico"]) {
+for (const f of ["favicon.svg", "favicon.ico", "icon-192.png", "icon-512.png"]) {
   const p = path.join(ROOT, "assets", "icons", f);
   if (fs.existsSync(p)) fs.copyFileSync(p, path.join(OUT, f));
 }

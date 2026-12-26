@@ -53,6 +53,10 @@
     'stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
   var HEART = '<svg class="fav__i" viewBox="0 0 24 24" width="1em" height="1em" stroke="currentColor" stroke-width="2" ' +
     'stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>';
+  /* ლოგო (ZIPI): ფერს ტექსტისგან იღებს, რომ მუქ და ღია თემაზე ორივეზე ჩანდეს */
+  /* ლოგო: zipi-logo-outline.svg-ის ფორმა. ფაილის კონტური პატარა ზომაზე ~0.3px-ია და ქრება,
+     ამიტომ იგივე ფორმას ფიქსირებული 1.6px ნარინჯისფერი ხაზით ვხატავთ; შიგნით გამჭვირვალეა (ორივე თემაზე ჩანს) */
+  var LOGO = '<svg class="logo__svg" viewBox="0 0 267.9 85" overflow="visible" aria-hidden="true" focusable="false"><path fill="none" stroke="#FF5B2E" stroke-width="1.6" vector-effect="non-scaling-stroke" d="M0 0H84.9L69.2 44.5H84.9V85H0L15.6 41H0ZM91.9 0H135.9V85H91.9ZM143.1 0H184.1A34.3 34.3 0 0 1 184.1 68.6V85H143.1ZM223.9 0H267.9V85H223.9Z"/></svg>';
   var ICON_PATHS = {
     wheel: '<circle cx="12" cy="14" r="6.5"/><circle cx="12" cy="14" r="2"/><path d="M8.5 7.5V4h7v3.5"/>',
     wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0-5.4 5.9L3.5 16l4.5 4.5 5.6-5.6a4.5 4.5 0 0 0 5.9-5.4l-2.8 2.8-3.2-.8-.8-3.2z"/>',
@@ -250,7 +254,7 @@
         '<a class="skip" href="#main">' + esc(L.t("skip")) + "</a>\n" +
         '<header class="top">\n  <div class="wrap top__in">\n' +
         '    <a class="logo" href="' + r.home + '" aria-label="ZIPI.GE">' +
-        '<span class="logo__mark">ZIPI<span>.GE</span></span><span class="logo__sub">' + esc(L.t("logo.sub")) + "</span></a>\n" +
+        '<span class="logo__mark">' + LOGO + '</span><span class="logo__sub">' + esc(L.t("logo.sub")) + "</span></a>\n" +
         '    <button class="top__burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="' + esc(L.t("nav.menu")) + '">☰</button>\n' +
         '    <nav class="nav" id="nav">\n' +
         "      " + item("home", r.home) + "\n" +
@@ -293,7 +297,7 @@
       var li = function (href, label, lat) { return '<li><a href="' + href + '"' + (lat ? ' class="lat"' : "") + ">" + esc(label) + "</a></li>"; };
       return (
         '<footer class="foot">\n  <div class="wrap">\n    <div class="foot__in">\n' +
-        '      <div><a class="logo" href="' + r.home + '"><span class="logo__mark">ZIPI<span>.GE</span></span>' +
+        '      <div><a class="logo" href="' + r.home + '" aria-label="ZIPI.GE"><span class="logo__mark">' + LOGO + "</span>" +
         '<span class="logo__sub">' + esc(L.t("logo.sub")) + "</span></a>" +
         '<p class="foot__blurb">' + esc(L.t("foot.blurb")) + "</p></div>\n" +
         '      <div><h2 class="foot__h">' + esc(L.t("foot.catalog")) + "</h2><ul>" +
@@ -601,9 +605,9 @@
         '<meta name="twitter:card" content="summary_large_image">\n' +
         '<meta name="color-scheme" content="dark light">\n' +
         '<meta name="theme-color" content="#0c0d10">\n' +
-        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n' +
-        '<link rel="icon" href="/favicon.ico" sizes="32x32">\n' +
-        '<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">\n' +
+        '<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">\n' +
+        '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n' +
+        '<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=2">\n' +
         '<link rel="manifest" href="/site.webmanifest">\n' +
         /* შრიფტები გვერდის ჩვენებას არ აჩერებს: ჯერ სისტემური შრიფტით ჩანს, მერე იცვლება */
         '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
@@ -1595,7 +1599,7 @@
     files["/site.webmanifest"] = JSON.stringify({
       name: "ZIPI.GE", short_name: "ZIPI.GE", lang: "ka", start_url: "/", display: "browser",
       background_color: "#0c0d10", theme_color: "#0c0d10",
-      icons: [{ src: "/assets/icons/logo-512.png", sizes: "512x512", type: "image/png" }]
+      icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }]
     }, null, 2) + "\n";
 
     return files;

@@ -181,6 +181,7 @@ p { margin: 0; }
 .logo { display: flex; flex-direction: column; line-height: 1; flex: none; }
 .logo__mark { font-family: var(--lat); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; }
 .logo__mark span { color: var(--accent); }
+.logo__svg { display: block; height: 1.05em; width: auto; }
 .logo__sub { font-size: 0.6rem; letter-spacing: 0.05em; color: var(--muted); margin-top: 5px; }
 
 .nav { display: flex; gap: clamp(8px, 1.4vw, 22px); margin-inline-start: auto; }
