@@ -62,9 +62,11 @@
     /* კალკულატორი: გარბენის კალკულატორი */
     /* შედარება: ორი სვეტი */
     compare: '<rect x="3.5" y="4" width="7" height="16" rx="1.8"/><rect x="13.5" y="4" width="7" height="16" rx="1.8"/><path d="M5.5 8.5h3M5.5 12h3M5.5 15.5h3M15.5 8.5h3M15.5 12h3M15.5 15.5h3"/>',
+    /* თამაში: ჯოისტიკი */
+    game: '<path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.4a2.2 2.2 0 0 1-3.7.9L14.5 16h-5l-2.1 2.1a2.2 2.2 0 0 1-3.7-.9l-1-3.4A4.5 4.5 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/>',
     calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'
   };
-  var ICON_OF = { wheels: "wheel", parts: "wrench", accessories: "bag", protection: "shield", print3d: "cube", calc: "calc", compare: "compare" };
+  var ICON_OF = { wheels: "wheel", parts: "wrench", accessories: "bag", protection: "shield", print3d: "cube", calc: "calc", compare: "compare", game: "game" };
   function icon(id) {
     var p = ICON_PATHS[ICON_OF[id]];
     return p ? '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
@@ -263,7 +265,8 @@
         '<a href="' + r.tools + '" aria-haspopup="true"' + (cur === "tools" ? ' aria-current="page"' : "") + ">" + esc(L.t("nav.tools")) + "</a>" +
         '<button class="nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="navTools" aria-label="' + esc(L.t("nav.tools")) + '">▾</button>' +
         '<div class="nav__menu" id="navTools">' + navLink(r.calc, L.t("calc.h1"), false, icon("calc")) +
-          navLink(r.compare, L.t("cmpPage.h1"), false, icon("compare")) + "</div></div>\n" +
+          navLink(r.compare, L.t("cmpPage.h1"), false, icon("compare")) +
+          navLink("/game.html", L.t("game.h2"), false, icon("game")) + "</div></div>\n" +
         "      " + item("about", r.about) + "\n" +
         "    </nav>\n" +
         /* ძებნა: ფანჯარას და ძებნას app.js აკეთებს, ტექსტები აქედან იღებს */
@@ -723,6 +726,16 @@
 
         moreShowcase(L) +
 
+        '<section class="sec" id="game">\n<div class="wrap">\n<div class="panel game">\n' +
+        /* სქრინი თამაშის საწყისი ეკრანიდან + ▶, რომ ერთი შეხედვით ჩანდეს: ეს თამაშია და აქვე ირთვება */
+        '<a class="game__thumb" href="/game.html" aria-label="' + esc(L.t("game.play")) + '">' +
+          '<img src="/assets/game/thumb.jpg" alt="' + esc(L.t("game.h2")) + '" width="800" height="450" loading="lazy" decoding="async">' +
+          '<span class="game__play" aria-hidden="true">▶</span></a>\n' +
+        '<div class="game__copy"><p class="eyebrow">' + esc(L.t("game.eyebrow")) + "</p><h2>" + esc(L.t("game.h2")) + "</h2>\n" +
+        '<p class="lead">' + esc(L.t("game.text")) + "</p>\n" +
+        '<a class="btn" href="/game.html">▶ ' + esc(L.t("game.play")) + "</a></div>\n" +
+        "</div>\n</div>\n</section>\n" +
+
         '<section class="sec" id="guide">\n<div class="wrap">\n<div class="intro panel">\n' +
         '<p class="eyebrow">' + esc(L.t("home.introEyebrow")) + "</p>\n" +
         "<h2>" + esc(L.t("home.introTitle")) + "</h2>\n" +
@@ -1170,7 +1183,13 @@
             row(L.t("spec.range"), a.specs.rangeKm + " " + L.t("unit.km"), b.specs.rangeKm + " " + L.t("unit.km"), 1) +
             row(L.t("spec.price"), L.price(a.priceGel), L.price(b.priceGel), 0) + "</span>"
         };
-      })()];
+      })(), {
+        /* თამაში: იგივე ბარათი, მაგრამ "თამაში" ნიშნით და სქრინით */
+        url: "/game.html", icon: "game", tag: L.t("game.tag"), title: L.t("game.h2"), desc: L.t("game.text"), cta: "▶ " + L.t("game.play"),
+        feats: [L.t("game.f1"), L.t("game.f2"), L.t("game.f3")],
+        demo: '<span class="tool__demo game__thumb" aria-hidden="true"><img src="/assets/game/thumb.jpg" alt="" width="800" height="450" loading="lazy" decoding="async">' +
+          '<span class="game__play">▶</span></span>'
+      }];
       var body =
         '<section class="sec page">\n<div class="wrap">\n' + crumbs(L, cr) + "\n" +
         '<div class="sec__head"><div><p class="eyebrow">' + esc(L.t("calc.eyebrow")) + "</p><h1>" + esc(L.t("nav.tools")) + "</h1>" +
@@ -1178,11 +1197,11 @@
         '<div class="tools">' + tools.map(function (t) {
           return '<a class="tool" href="' + t.url + '">' +
             '<span class="tool__ico">' + icon(t.icon) + "</span>" +
-            '<span class="tool__body"><span class="tool__tag">' + esc(L.t("tools.tag")) + "</span>" +
+            '<span class="tool__body"><span class="tool__tag">' + esc(t.tag || L.t("tools.tag")) + "</span>" +
               '<span class="tool__h">' + esc(t.title) + "</span>" +
               '<span class="tool__p">' + esc(t.desc) + "</span>" +
               '<span class="tool__feats">' + t.feats.map(function (f) { return "<span>✓ " + esc(f) + "</span>"; }).join("") + "</span>" +
-              '<span class="btn tool__cta">' + esc(t.cta) + " →</span></span>" +
+              '<span class="btn tool__cta">' + esc(t.cta) + (t.tag ? "" : " →") + "</span></span>" +
             t.demo + "</a>";
         }).join("") + "</div>\n" +
         "</div>\n</section>\n";
@@ -1401,6 +1420,8 @@
         '<p class="lead">' + esc(L.t("nf.lead")) + '</p><p class="lead" lang="en">' + esc(E.t("nf.h1")) + ". " + esc(E.t("nf.lead")) + "</p></div></div>\n" +
         '<div class="hero__cta"><a class="btn" href="/">' + esc(L.t("nav.home")) + '</a><a class="btn btn--ghost" href="' + L.r.wheels + '">' +
         esc(L.t("cat.wheels")) + '</a><a class="btn btn--ghost" href="/en/" lang="en">English</a></div>\n' +
+        '<p class="lead" style="margin-top:28px">' + esc(L.t("nf.game")) + "</p>\n" +
+        '<div class="hero__cta"><a class="btn btn--soft" href="/game.html">▶ ' + esc(L.t("game.h2")) + "</a></div>\n" +
         "</div>\n</section>\n";
       page(L, { path: "/404.html", alt: "/en/", cur: "", title: L.t("nf.h1") + " | ZIPI.GE", desc: L.t("nf.lead"), body: body, noindex: true });
     }

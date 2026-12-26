@@ -170,13 +170,21 @@ const copyDir = (from, to) => {
 /* ორიგინალები: სარეზერვოდ და ძველი ბმულებისთვის */
 copyDir(SRC, path.join(OUT, "assets", "wheels"));
 copyDir(path.join(ROOT, "assets", "icons"), path.join(OUT, "assets", "icons"));
+copyDir(path.join(ROOT, "assets", "game"), path.join(OUT, "assets", "game"));
 /* ადმინ პანელი: zipi.ge/admin/ (იხ. admin/admin.js) */
 copyDir(path.join(ROOT, "admin"), path.join(OUT, "admin"));
 for (const f of ["favicon.svg", "favicon.ico"]) {
   const p = path.join(ROOT, "assets", "icons", f);
   if (fs.existsSync(p)) fs.copyFileSync(p, path.join(OUT, f));
 }
-if (fs.existsSync(path.join(ROOT, "CNAME"))) fs.copyFileSync(path.join(ROOT, "CNAME"), path.join(OUT, "CNAME"));
+/* game.html: მზა თამაში ერთ ფაილად, zipi.ge/game.html */
+for (const f of ["CNAME", "game.html"]) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+/* თამაშიდან საიტზე დასაბრუნებელი ღილაკი: game.html-ს არ ვეხებით, ბოლოში ვუმატებთ
+   (ბრაუზერი </html>-ის შემდეგ მოსულ ელემენტს body-ში სვამს) */
+if (fs.existsSync(path.join(OUT, "game.html"))) fs.appendFileSync(path.join(OUT, "game.html"),
+  '\n<a href="/" aria-label="zipi.ge" style="position:fixed;top:14px;left:14px;z-index:2147483647;padding:9px 15px;border-radius:999px;' +
+  'background:rgba(11,12,16,.72);color:#fff;font:600 14px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);' +
+  'backdrop-filter:blur(6px)">← ZIPI.GE</a>\n');
 
 /* CSS: კომენტარების და ცარიელი ადგილების გარეშე (მხოლოდ უსაფრთხო შეკუმშვა) */
 const css = read("assets/styles.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*/g, "\n").replace(/\n+/g, "\n").trim() + "\n";
