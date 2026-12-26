@@ -47,7 +47,7 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-12-09",
+    "updated": "2026-12-26",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
@@ -699,7 +699,8 @@ window.CATALOG = {
       "blurb": {
         "ka": "მსუბუქი ქალაქის მოდელებიდან (14D Pro, 16S Pro) ოფროუდის F-სერიამდე (F16, F18): 420-დან 2664 Wh-მდე ბატარეა და ყველაზე ხელმისაწვდომი ფასები კატალოგში.",
         "en": "From light city wheels (14D Pro, 16S Pro) to the off-road F series (F16, F18): 420 to 2664 Wh and the most affordable prices in the catalogue."
-      }
+      },
+      "hidden": true
     }
   ],
   "wheels": [
