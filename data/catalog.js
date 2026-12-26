@@ -118,7 +118,8 @@ window.CATALOG = {
           "name": {
             "ka": "საკეტი",
             "en": "Locks"
-          }
+          },
+          "hidden": true
         },
         {
           "id": "mirrors",
@@ -148,19 +149,20 @@ window.CATALOG = {
           "name": {
             "ka": "ჩაფხუტი",
             "en": "Helmets"
-          }
+          },
+          "hidden": true
         },
         {
           "id": "knee",
           "name": {
-            "ka": "სამუხლე",
+            "ka": "მუხლის დამცავი",
             "en": "Knee guards"
           }
         },
         {
           "id": "elbow",
           "name": {
-            "ka": "საიდაყვე",
+            "ka": "იდაყვის დამცავი",
             "en": "Elbow guards"
           }
         },
@@ -183,14 +185,16 @@ window.CATALOG = {
           "name": {
             "ka": "შორტი",
             "en": "Padded shorts"
-          }
+          },
+          "hidden": true
         },
         {
           "id": "shoes",
           "name": {
             "ka": "ფეხსაცმელი",
             "en": "Shoes"
-          }
+          },
+          "hidden": true
         }
       ]
     },
