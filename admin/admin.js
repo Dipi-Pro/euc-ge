@@ -209,12 +209,14 @@
   function parseTips(text) {
     return text.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
       var c = l.split("\t");
-      return { slug: c[0], ka: { title: c[1] || "", desc: c[3] || "" }, en: { title: c[2] || "", desc: c[4] || "" } };
+      var t = { slug: c[0], ka: { title: c[1] || "", desc: c[3] || "" }, en: { title: c[2] || "", desc: c[4] || "" } };
+      if (c[5] === "off") t.off = true; /* მე-6 სვეტი: გათიშული რჩევა */
+      return t;
     });
   }
   function tipsTsv() {
     var f = function (s) { return String(s || "").replace(/[\t\r\n]+/g, " ").trim(); };
-    return S.tips.map(function (t) { return [t.slug, f(t.ka.title), f(t.en.title), f(t.ka.desc), f(t.en.desc)].join("\t"); }).join("\n") + "\n";
+    return S.tips.map(function (t) { return [t.slug, f(t.ka.title), f(t.en.title), f(t.ka.desc), f(t.en.desc)].concat(t.off ? ["off"] : []).join("\t"); }).join("\n") + "\n";
   }
   async function tipBody(slug) {
     if (S.tipBodies[slug]) return S.tipBodies[slug];
@@ -395,6 +397,29 @@
     return el("td", { class: "price" }, inp);
   }
 
+  /* ჩართვა/გათიშვა ერთი დაჭერით: გათიშული საიტზე აღარ ჩანს (თითქოს წაიშალა), მონაცემები კი რჩება.
+     უკან ჩართვა წინა ჩანაწერს აუქმებს, რომ "გამოუქვეყნებელ ცვლილებებში" ორივე არ დარჩეს. */
+  function onOff(isOn, set, label, id) {
+    return el("label", { class: "sw", title: isOn ? "ჩანს საიტზე. დააჭირე გასათიშად" : "გათიშულია, საიტზე არ ჩანს. დააჭირე ჩასართავად" },
+      el("input", { type: "checkbox", checked: isOn, "aria-label": "საიტზე ჩვენება", onchange: function () {
+        var on = label() + ": ჩაირთო", off = label() + ": გაითიშა", undo = S.changes.indexOf(this.checked ? off : on);
+        set(this.checked);
+        if (undo >= 0) { S.changes.splice(undo, 1); updateTop(); } else note(this.checked ? on : off, id);
+        render();
+      } }), el("span", { "aria-hidden": "true" }));
+  }
+  function setHidden(o) { return function (on) { if (on) delete o.hidden; else o.hidden = true; }; }
+  /* კატეგორია ან რომელიმე მშობელი გათიშულია */
+  function catOff(path) {
+    var nodes = S.cat.categories, off = false;
+    String(path || "").split("/").forEach(function (id) {
+      var n = (nodes || []).filter(function (x) { return x.id === id; })[0];
+      if (n && n.hidden) off = true;
+      nodes = n && n.children;
+    });
+    return off;
+  }
+
   function wheelsList() {
     var q = { s: "" };
     var body = el("tbody");
@@ -404,11 +429,12 @@
         return !q.s || (brandName(w.brand) + " " + w.model).toLowerCase().indexOf(q.s.toLowerCase()) >= 0;
       }).forEach(function (w) {
         var label = function () { return brandName(w.brand) + " " + w.model; };
-        body.appendChild(el("tr", { class: S.touched[w.id] ? "changed" : "" },
+        var bOff = S.cat.brands.some(function (b) { return b.id === w.brand && b.hidden; });
+        body.appendChild(el("tr", { class: (S.touched[w.id] ? "changed" : "") + (w.hidden || bOff ? " off" : "") },
           el("td", { class: "thumb" }, thumb(w.id)),
-          el("td", { class: "name" }, el("b", { text: w.model }), el("small", { text: brandName(w.brand) + " · " + photosOf(w.id).length + " ფოტო" })),
+          el("td", { class: "name" }, el("b", { text: w.model }), el("small", { text: brandName(w.brand) + " · " + photosOf(w.id).length + " ფოტო" + (w.hidden ? " · გათიშულია" : bOff ? " · ბრენდი გათიშულია" : "") })),
           priceCell(w, label, false),
-          el("td", { class: "acts" }, el("button", { class: "btn btn--sm", text: "რედაქტირება", onclick: function () { open(function () { return wheelForm(w, false); }); } }))
+          el("td", { class: "acts" }, onOff(!w.hidden, setHidden(w), label, w.id), " ", el("button", { class: "btn btn--sm", text: "რედაქტირება", onclick: function () { open(function () { return wheelForm(w, false); }); } }))
         ));
       });
     }
@@ -418,7 +444,7 @@
         el("input", { type: "search", class: "grow", placeholder: "ძებნა…", oninput: function () { q.s = this.value; fill(); } }),
         el("button", { class: "btn btn--main", text: "+ ახალი მონობორბალი", onclick: function () { open(function () { return wheelForm(newWheel(), true); }); } })),
       el("table", { class: "list" }, el("thead", null, el("tr", null, el("th"), el("th", { text: "მოდელი" }), el("th", { text: "ფასი, ₾" }), el("th"))), body),
-      el("p", { class: "muted small", text: "ფასის შესაცვლელად ჩაწერე ახალი ფასი და დააჭირე Enter-ს ან გადადი სხვა ველზე. ბოლოს დააჭირე \"გამოაქვეყნე\"." }));
+      el("p", { class: "muted small", text: "ფასის შესაცვლელად ჩაწერე ახალი ფასი და დააჭირე Enter-ს ან გადადი სხვა ველზე. გადამრთველი: მწვანე = ჩანს საიტზე, ნაცრისფერი = გათიშულია (არ იშლება, ჩართვისთანავე ისევ გამოჩნდება). ბოლოს დააჭირე \"გამოაქვეყნე\"." }));
   }
 
   function extrasList() {
@@ -432,11 +458,13 @@
         if (q.cat && !(x.cat === q.cat || String(x.cat).indexOf(q.cat + "/") === 0)) return;
         if (q.s && loc(x.name).toLowerCase().indexOf(q.s.toLowerCase()) < 0) return;
         var label = function () { return loc(x.name); };
-        body.appendChild(el("tr", { class: S.touched[x.id] ? "changed" : "" },
+        var cOff = catOff(x.cat);
+        body.appendChild(el("tr", { class: (S.touched[x.id] ? "changed" : "") + (x.hidden || cOff ? " off" : "") },
           el("td", { class: "thumb" }, thumb(x.id)),
-          el("td", { class: "name" }, el("b", { text: loc(x.name) }), el("small", { text: (pname[x.cat] || x.cat) + " · " + photosOf(x.id).length + " ფოტო" })),
+          el("td", { class: "name" }, el("b", { text: loc(x.name) }), el("small", { text: (pname[x.cat] || x.cat) + " · " + photosOf(x.id).length + " ფოტო" +
+            (x.hidden ? " · გათიშულია" : cOff ? " · კატეგორია გათიშულია" : "") })),
           priceCell(x, label, true),
-          el("td", { class: "acts" },
+          el("td", { class: "acts" }, onOff(!x.hidden, setHidden(x), label, x.id), " ",
             el("button", { class: "icon-btn", title: "ზემოთ", text: "▲", disabled: idx === 0, onclick: function () { swap(idx, idx - 1); } }), " ",
             el("button", { class: "icon-btn", title: "ქვემოთ", text: "▼", disabled: idx === S.cat.extras.length - 1, onclick: function () { swap(idx, idx + 1); } }), " ",
             el("button", { class: "btn btn--sm", text: "რედაქტირება", onclick: function () { open(function () { return extraForm(x, false); }); } }))
@@ -668,10 +696,11 @@
   function tipsList() {
     var body = el("tbody");
     S.tips.forEach(function (t, i) {
-      body.appendChild(el("tr", { class: S.touched["tip:" + t.slug] ? "changed" : "" },
+      body.appendChild(el("tr", { class: (S.touched["tip:" + t.slug] ? "changed" : "") + (t.off ? " off" : "") },
         el("td", { class: "thumb" }, el("div", { class: "noimg tipno", text: (i < 9 ? "0" : "") + (i + 1) })),
-        el("td", { class: "name" }, el("b", { text: t.ka.title }), el("small", { text: t.ka.desc })),
+        el("td", { class: "name" }, el("b", { text: t.ka.title }), el("small", { text: (t.off ? "გათიშულია · " : "") + t.ka.desc })),
         el("td", { class: "acts" },
+          onOff(!t.off, function (on) { if (on) delete t.off; else t.off = true; S.tipsChanged = true; }, function () { return t.ka.title; }, "tip:" + t.slug), " ",
           el("button", { class: "icon-btn", title: "ზემოთ", text: "▲", disabled: i === 0, onclick: function () { move(i, i - 1); } }), " ",
           el("button", { class: "icon-btn", title: "ქვემოთ", text: "▼", disabled: i === S.tips.length - 1, onclick: function () { move(i, i + 1); } }), " ",
           el("button", { class: "btn btn--sm", text: "რედაქტირება", onclick: function () { openTip(t); } }))));
@@ -850,11 +879,12 @@
       return el("ul", { class: "tree" }, nodes.map(function (n, i) {
         var path = pre.concat(n.id).join("/");
         n.name = n.name && typeof n.name === "object" ? n.name : { ka: n.name || "", en: "" };
-        var row = el("div", { class: "node" },
+        var row = el("div", { class: "node" + (n.hidden ? " off" : "") },
           el("code", { text: path }),
           el("input", { type: "text", value: n.name.ka || "", placeholder: "სახელი (ქართ.)", onchange: function () { n.name.ka = this.value.trim(); note("კატეგორია: " + path); } }),
           el("input", { type: "text", value: n.name.en || "", placeholder: "Name (English)", onchange: function () { n.name.en = this.value.trim(); note("კატეგორია: " + path); } }),
           el("span", null,
+            onOff(!n.hidden, setHidden(n), function () { return "კატეგორია " + path; }, null), " ",
             el("button", { class: "btn btn--sm", text: "+ ქვე", title: "ქვეკატეგორიის დამატება", onclick: function () { addChild(n, path); } }), " ",
             top ? null : el("button", { class: "icon-btn", title: "წაშლა", text: "✕", onclick: function () {
               var u = usedBy(path);
@@ -881,7 +911,7 @@
     }
     return el("section", { class: "panel" },
       el("h2", { text: "კატეგორიები" }),
-      el("p", { class: "muted small", text: "მთავარი განყოფილებები (ნაწილები, აქსესუარები, დამცავები, 3D ბეჭდვა) მუდმივია. მათში შეგიძლია ქვეკატეგორიების დამატება, გადარქმევა და წაშლა (წაშლა მხოლოდ ცარიელის)." }),
+      el("p", { class: "muted small", text: "მთავარი განყოფილებები (ნაწილები, აქსესუარები, დამცავები, 3D ბეჭდვა) მუდმივია. მათში შეგიძლია ქვეკატეგორიების დამატება, გადარქმევა და წაშლა (წაშლა მხოლოდ ცარიელის). გადამრთველი გათიშავს კატეგორიას საიტზე მის ქვეკატეგორიებთან და პროდუქტებთან ერთად; მონაცემები რჩება და ჩართვისთანავე ისევ გამოჩნდება." }),
       nodeList(S.cat.categories, [], true));
   }
 
@@ -890,7 +920,8 @@
     return el("div", null, S.cat.brands.map(function (b) {
       var d = clone(b);
       return el("section", { class: "panel" },
-        el("h2", { text: b.name }),
+        el("h2", { class: "brand-h" + (b.hidden ? " off" : "") }, el("span", { text: b.name + (b.hidden ? " · გათიშულია" : "") }),
+          onOff(!b.hidden, setHidden(b), function () { return "ბრენდი " + b.name; }, null)),
         el("div", { class: "grid3" }, field("სახელი", textIn(d, "name")), field("id", el("input", { type: "text", value: b.id, disabled: true }))),
         biText("მოკლე სლოგანი", d, "tagline"),
         biText("აღწერა", d, "blurb", 3),
@@ -916,7 +947,7 @@
         S.cat.brands.push({ id: id, name: name.trim(), tagline: { ka: "" }, blurb: { ka: "" } });
         note("დაემატა ბრენდი " + name.trim()); render();
       } }),
-      el("p", { class: "muted small", text: "ბრენდის გვერდი საიტზე მაშინ გამოჩნდება, როცა მას ერთი მოდელი მაინც ექნება. მთავარი გვერდის ზოგ ტექსტში ბრენდები ხელითაა ჩამოწერილი; ახალი ბრენდის დამატებისას იქ შესაცვლელად მომწერე." })));
+      el("p", { class: "muted small", text: "ბრენდის გვერდი საიტზე მაშინ გამოჩნდება, როცა მას ერთი მოდელი მაინც ექნება. გადამრთველი გათიშავს ბრენდს მის ყველა მოდელთან ერთად; ჩართვისთანავე ყველა ისევ გამოჩნდება. მთავარი გვერდის ზოგ ტექსტში ბრენდები ხელითაა ჩამოწერილი; ახალი ბრენდის დამატებისას იქ შესაცვლელად მომწერე." })));
   }
 
   /* --- პარამეტრები ---------------------------------------------------------------------- */

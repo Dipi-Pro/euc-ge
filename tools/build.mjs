@@ -36,6 +36,7 @@ for (const f of ["data/catalog.js", "data/i18n.js", "tools/build/site.js"]) {
 }
 if (!ctx.CATALOG || !ctx.I18N || !ctx.ZB) throw new Error("catalog.js, i18n.js or site.js did not load");
 
+
 /* მოდელის ფოტოები მის საქაღალდეშია: assets/wheels/<id>/1.jpg, 2.jpg, ...
    "1" მთავარი ფოტოა (ბარათი, სლაიდშოუ), დანარჩენები რიცხვის მიხედვით ლაგდება. */
 const SRC = path.join(ROOT, "assets", "wheels");
@@ -66,11 +67,12 @@ for (const x of ctx.CATALOG.extras || []) {
 /* რჩევები: content/tips/articles.tsv (slug, სათაური ka/en, აღწერა ka/en) და <slug>.ka.html / .en.html.
    ინგლისური ცარიელია ან არ არის = ინგლისურ გვერდზე ქართული ჩანს. */
 const readOpt = (p) => (fs.existsSync(path.join(ROOT, p)) ? read(p) : "");
+/* მე-6 სვეტი "off" = ადმინში გათიშული რჩევა */
 const tips = read("content/tips/articles.tsv").split(/\r?\n/).filter((l) => l.trim()).map((line) => {
-  const [slug, tka, ten, dka, den] = line.split("\t");
+  const [slug, tka, ten, dka, den, off] = line.split("\t");
   const bka = readOpt(`content/tips/${slug}.ka.html`), ben = readOpt(`content/tips/${slug}.en.html`);
   return {
-    slug,
+    slug, off: off === "off",
     ka: { title: tka, desc: dka || "", body: bka },
     en: { title: (ten || "").trim() || tka, desc: (den || "").trim() || dka || "", body: ben.trim() ? ben : bka }
   };
@@ -192,16 +194,48 @@ const js = read("assets/app.js");
 fs.writeFileSync(path.join(OUT, "assets", "styles.css"), css);
 fs.writeFileSync(path.join(OUT, "assets", "app.js"), js);
 
-/* --- 4. გვერდები ----------------------------------------------------------- */
-const files = ctx.ZB.build({
-  catalog: ctx.CATALOG,
-  i18n: ctx.I18N,
-  tips,
-  guide,
-  images,
-  versions: { css: sha(css), js: sha(js) },
-  today: new Date().toISOString().slice(0, 10)
+/* ადმინში გათიშული (hidden: true) საიტზე არ აეწყობა, თითქოს წაშლილია; კატალოგში კი რჩება.
+   გათიშული კატეგორია თავის ქვეკატეგორიებს და პროდუქტებსაც მალავს, გათიშული ბრენდი კი თავის მოდელებს
+   (მოდელის გარეშე ბრენდის გვერდი ისედაც არ იწყობა). */
+/* სრული ასლი (გათიშულებითაც): მისით ვიგებთ, რომელი გვერდი დაიმალა */
+const FULL = vm.runInContext("JSON.parse(JSON.stringify(CATALOG))", ctx);
+const C = ctx.CATALOG, offCats = [];
+const pruneCats = (nodes, pre) => nodes.filter((n) => {
+  const p = pre.concat(n.id);
+  if (n.hidden) { offCats.push(p.join("/")); return false; }
+  if (n.children) n.children = pruneCats(n.children, p);
+  return true;
 });
+C.categories = pruneCats(C.categories || [], []);
+const offBrands = (C.brands || []).filter((b) => b.hidden);
+C.wheels = C.wheels.filter((w) => !w.hidden && !offBrands.some((b) => b.id === w.brand));
+if (offBrands.length) {
+  /* ბრენდების ჩამონათვალი ტექსტებში ("NOSFET, LEAPERKIM და KINGSONG") გათიშულის გარეშე */
+  const all = C.brands.map((b) => b.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  const list = new RegExp(`\\b(?:${all})(?:, (?:${all}))*,? (?:და|and) (?:${all})\\b`, "gi");
+  const off = offBrands.map((b) => b.name.toLowerCase());
+  const fix = (str) => str.replace(list, (m) => {
+    const kept = m.match(new RegExp(all, "gi")).filter((n) => !off.includes(n.toLowerCase()));
+    const and = /და/.test(m) ? " და " : " and ";
+    return kept.length < 2 ? kept.join("") : kept.slice(0, -1).join(", ") + and + kept[kept.length - 1];
+  });
+  for (const lang of Object.values(ctx.I18N)) for (const k of Object.keys(lang)) if (typeof lang[k] === "string") lang[k] = fix(lang[k]);
+}
+C.brands = C.brands.filter((b) => !b.hidden);
+C.extras = (C.extras || []).filter((x) => !x.hidden && !offCats.some((p) => x.cat === p || String(x.cat).startsWith(p + "/")));
+
+/* --- 4. გვერდები ----------------------------------------------------------- */
+const input = { i18n: ctx.I18N, guide, images, versions: { css: sha(css), js: sha(js) }, today: new Date().toISOString().slice(0, 10) };
+const files = ctx.ZB.build({ ...input, catalog: C, tips: tips.filter((t) => !t.off) });
+/* ბმული გათიშულ გვერდზე (მაგ. სტატიის ტექსტში) უბრალო ტექსტად რჩება, რომ აწყობა არ ჩავარდეს.
+   ნამდვილად გატეხილი ბმული კი ისევ შეჩერდება ქვემოთ. */
+const allPages = new Set(Object.keys(ctx.ZB.build({ ...input, catalog: FULL, tips })));
+const gone = (u) => {
+  const c = decodeURIComponent(u.split("#")[0].split("?")[0]), k = c.endsWith("/") ? c + "index.html" : c;
+  return allPages.has(k) && !(k in files);
+};
+for (const k of Object.keys(files)) if (k.endsWith(".html"))
+  files[k] = files[k].replace(/<a\b[^>]*?\bhref="(\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (m, u, inner) => (gone(u) ? inner : m));
 let count = 0;
 for (const [key, body] of Object.entries(files)) {
   const p = path.join(OUT, key);
