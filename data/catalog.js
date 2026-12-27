@@ -47,11 +47,11 @@ window.CATALOG = {
   "meta": {
     "shop": "ZIPI.GE",
     "currency": "GEL",
-    "updated": "2026-12-26",
+    "updated": "2026-12-27",
     "whatsapp": "995598666111",
     "warrantyMonths": 12,
     "hoursOpen": "12:00",
-    "hoursClose": "21:00",
+    "hoursClose": "20:00",
     "availability": null
   },
   "categories": [
